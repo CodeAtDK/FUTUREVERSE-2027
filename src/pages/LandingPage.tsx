@@ -147,7 +147,9 @@ export function LandingPage() {
       {/* 1. Full-Bleed Arena Skyline Launchpad Banner */}
       <section className="fv-hud-panel relative overflow-hidden rounded-3xl">
         <div className="relative flex min-h-[12rem] w-full flex-col justify-between gap-6 overflow-hidden border-b border-white/10 p-4 sm:min-h-[15rem] sm:p-6">
-          <ArenaHorizonArt />
+          <div className="pointer-events-none absolute inset-0">
+            <ArenaHorizonArt />
+          </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060612] via-[#060612]/40 to-transparent" />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00e5ff]/40 bg-[#05050d]/85 px-3 py-1 font-mono-tech text-[10px] font-bold tracking-[0.16em] text-[#00e5ff]">
