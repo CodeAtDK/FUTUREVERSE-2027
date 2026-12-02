@@ -130,6 +130,8 @@ export function LeaderboardPage() {
         <input
           type="search"
           aria-label="Filter leaderboard"
+          id="leaderboard-filter"
+          name="leaderboard-filter"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={

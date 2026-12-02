@@ -1,13 +1,13 @@
-export function AvatarGlyph({ id, size = 48 }: { id: string; size?: number }) {
+export function AvatarGlyph({ id, size = 52 }: { id: string; size?: number }) {
   const palettes: Record<
     string,
-    { from: string; to: string; accent: string; badge: string }
+    { from: string; to: string; accent: string; halo: string }
   > = {
-    nova: { from: '#7C3AED', to: '#2563EB', accent: '#32D2FF', badge: 'AI' },
-    bolt: { from: '#9333EA', to: '#EC4899', accent: '#F472B6', badge: 'VC' },
-    lumen: { from: '#4F46E5', to: '#06B6D4', accent: '#67E8F9', badge: 'IM' },
-    atlas: { from: '#2563EB', to: '#4338CA', accent: '#C084FC', badge: 'DT' },
-    vertex: { from: '#A855F7', to: '#6366F1', accent: '#E879F9', badge: 'PX' },
+    nova: { from: '#7C3AED', to: '#2563EB', accent: '#22D3EE', halo: '#A855F7' },
+    bolt: { from: '#9333EA', to: '#EC4899', accent: '#F472B6', halo: '#C084FC' },
+    lumen: { from: '#4F46E5', to: '#06B6D4', accent: '#67E8F9', halo: '#38BDF8' },
+    atlas: { from: '#2563EB', to: '#4338CA', accent: '#C084FC', halo: '#60A5FA' },
+    vertex: { from: '#A855F7', to: '#EC4899', accent: '#E879F9', halo: '#22D3EE' },
   };
   const key = id.toLowerCase();
   const pal = palettes[key] ?? palettes.nova;
@@ -16,78 +16,76 @@ export function AvatarGlyph({ id, size = 48 }: { id: string; size?: number }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 72 72"
+      viewBox="0 0 88 88"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
     >
       <defs>
-        <linearGradient id={`av-${key}`} x1="8" y1="8" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`av-${key}`} x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={pal.from} />
           <stop offset="100%" stopColor={pal.to} />
         </linearGradient>
       </defs>
-      {/* Outer cyber hex-ring */}
-      <circle
-        cx="36"
-        cy="36"
-        r="32"
+      {/* Outer octagonal cyber shield */}
+      <polygon
+        points="28,6 60,6 82,28 82,60 60,82 28,82 6,60 6,28"
         fill={`url(#av-${key})`}
         fillOpacity="0.22"
         stroke={pal.accent}
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="36"
-        cy="36"
-        r="27"
-        stroke="white"
-        strokeOpacity="0.16"
-        strokeDasharray="4 4"
-        strokeWidth="1"
-      />
-      {/* Futuristic visor head */}
-      <path
-        d="M25 27C25 20.9 29.9 16 36 16C42.1 16 47 20.9 47 27V31C47 36.2 42.1 40.5 36 40.5C29.9 40.5 25 36.2 25 31V27Z"
-        fill="#0D0819"
-        stroke="#F8FAFC"
         strokeWidth="1.8"
       />
-      {/* Glowing cyber visor */}
-      <rect
-        x="27"
-        y="24"
-        width="18"
-        height="6.5"
-        rx="3.2"
-        fill={pal.accent}
-        fillOpacity="0.9"
+      <circle
+        cx="44"
+        cy="44"
+        r="32"
+        stroke={pal.halo}
+        strokeOpacity="0.35"
+        strokeDasharray="5 5"
+        strokeWidth="1.2"
       />
-      {/* Armored shoulders */}
+      {/* Tech crest */}
+      <path d="M44 12L49 18H39L44 12Z" fill={pal.accent} />
+      {/* Armored Helmet Head */}
       <path
-        d="M17 55C19.8 46.2 26.8 42.2 36 42.2C45.2 42.2 52.2 46.2 55 55"
+        d="M30 33C30 25.3 36.3 19 44 19C51.7 19 58 25.3 58 33V38.5C58 44.8 51.7 50 44 50C36.3 50 30 44.8 30 38.5V33Z"
+        fill="#0B0618"
+        stroke="#F8FAFC"
+        strokeWidth="1.9"
+      />
+      {/* Glowing Neon Cyber Visor */}
+      <path
+        d="M33 30.5H55L53 38H35L33 30.5Z"
+        fill={pal.accent}
+        fillOpacity="0.92"
+      />
+      <path d="M37 33.5H43" stroke="#0B0618" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M47 33.5H51" stroke="#0B0618" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Cyber Shoulders & Reactor Core */}
+      <path
+        d="M20 68C23.5 57.5 32.5 53 44 53C55.5 53 64.5 57.5 68 68"
         stroke={pal.accent}
-        strokeWidth="2.4"
+        strokeWidth="2.6"
         strokeLinecap="round"
       />
-      <circle cx="36" cy="49" r="2.2" fill={pal.accent} />
+      <polygon points="44,56 49,62 44,68 39,62" fill={pal.accent} />
     </svg>
   );
 }
 
 export function WorldIllustration({ id }: { id: string }) {
   const accentMap: Record<string, { primary: string; secondary: string }> = {
-    world_ai: { primary: '#32D2FF', secondary: '#9353FF' },
-    world_climate: { primary: '#2EE59D', secondary: '#32D2FF' },
-    world_fintech: { primary: '#C084FC', secondary: '#F472B6' },
-    world_bio: { primary: '#F472B6', secondary: '#9353FF' },
+    world_ai: { primary: '#22D3EE', secondary: '#9B5CFF' },
+    world_climate: { primary: '#2EE59D', secondary: '#22D3EE' },
+    world_fintech: { primary: '#C084FC', secondary: '#EC4899' },
+    world_bio: { primary: '#F472B6', secondary: '#9B5CFF' },
     world_space: { primary: '#60A5FA', secondary: '#C084FC' },
   };
   const colors = accentMap[id] ?? accentMap.world_ai;
 
   return (
-    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="shrink-0">
-      <circle cx="24" cy="24" r="20" fill={colors.secondary} fillOpacity="0.14" stroke={colors.primary} strokeWidth="1.6" />
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="shrink-0">
+      <circle cx="24" cy="24" r="20" fill={colors.secondary} fillOpacity="0.16" stroke={colors.primary} strokeWidth="1.6" />
       <ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(-18 24 24)" stroke={colors.primary} strokeWidth="1.3" strokeOpacity="0.85" />
       <ellipse cx="24" cy="24" rx="7.5" ry="19" transform="rotate(18 24 24)" stroke={colors.secondary} strokeWidth="1.2" strokeOpacity="0.7" />
       <circle cx="37" cy="13" r="3" fill={colors.primary} />

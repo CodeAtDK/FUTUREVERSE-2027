@@ -5,8 +5,8 @@ import { FutureverseLogo } from '@/components/brand/FutureverseLogo';
 import { useAuth } from '@/context/AuthContext';
 
 const SECTION_LINKS = [
-  { label: 'Avatars', hash: 'avatars' },
-  { label: 'Quest Map', hash: 'levels' },
+  { label: 'Lobby', hash: 'avatars' },
+  { label: 'Stage Circuit', hash: 'levels' },
   { label: 'Campus Clash', hash: 'rankings' },
   { label: 'Rewards', hash: 'prizes' },
   { label: 'FAQ', hash: 'faq' },

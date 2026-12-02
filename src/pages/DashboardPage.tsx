@@ -66,7 +66,7 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       {/* Top Player ID Banner */}
-      <div className="fv-card rounded-3xl p-6 sm:p-7">
+      <div className="fv-hud-panel fv-hud-cut p-6 sm:p-7">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#3dc8ff]/35 bg-[#3dc8ff]/10 px-3 py-1 font-mono-tech text-xs font-semibold text-[#3dc8ff]">
