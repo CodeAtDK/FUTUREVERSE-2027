@@ -10,47 +10,31 @@ export function FutureverseLogo({ compact = false }: { compact?: boolean }) {
         className="shrink-0"
       >
         <defs>
-          <linearGradient id="fvOrbGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#C084FC" />
-            <stop offset="50%" stopColor="#8B5CF6" />
-            <stop offset="100%" stopColor="#38BDF8" />
+          <linearGradient id="fvHexGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#00E5FF" />
+            <stop offset="55%" stopColor="#8B5CF6" />
+            <stop offset="100%" stopColor="#C4B5FD" />
           </linearGradient>
         </defs>
-        <rect
-          x="2"
-          y="2"
-          width="36"
-          height="36"
-          rx="11"
-          fill="#110A22"
-          stroke="url(#fvOrbGrad)"
-          strokeWidth="1.5"
-        />
-        <ellipse
-          cx="20"
-          cy="20"
-          rx="13"
-          ry="6"
-          transform="rotate(-28 20 20)"
-          stroke="#3DC8FF"
-          strokeWidth="1.4"
-          strokeOpacity="0.85"
+        <polygon
+          points="20,2 36,11 36,29 20,38 4,29 4,11"
+          fill="#0B0918"
+          stroke="url(#fvHexGrad)"
+          strokeWidth="1.8"
         />
         <path
-          d="M14 27V13H25.5V16.4H17.8V18.6H23.8V21.8H17.8V27H14Z"
-          fill="url(#fvOrbGrad)"
+          d="M14 27V13H26.5V16.6H17.8V19H24.2V22.4H17.8V27H14Z"
+          fill="url(#fvHexGrad)"
         />
-        <circle cx="29.5" cy="11.5" r="2.2" fill="#3DC8FF" />
+        <circle cx="28.5" cy="25.5" r="2.2" fill="#00E5FF" />
       </svg>
-      <span className="flex flex-col leading-none">
-        <span className="font-display text-[15px] font-semibold tracking-[0.22em] text-white">
+
+      <span className="inline-flex items-center gap-2">
+        <span className="font-display text-sm font-extrabold tracking-wider text-white sm:text-[15px]">
           FUTUREVERSE
         </span>
-        <span className="mt-1 flex items-center gap-2">
-          <span className="h-[1px] w-4 bg-[#9159f3]/75" />
-          <span className="font-display text-[10px] font-medium tracking-[0.42em] text-[#9159f3]">
-            2027
-          </span>
+        <span className="font-mono-tech rounded-md border border-[#00e5ff]/45 bg-[#00e5ff]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#00e5ff]">
+          ’27
         </span>
       </span>
     </span>

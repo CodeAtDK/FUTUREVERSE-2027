@@ -5,11 +5,11 @@ import { FutureverseLogo } from '@/components/brand/FutureverseLogo';
 import { useAuth } from '@/context/AuthContext';
 
 const SECTION_LINKS = [
-  { label: 'Lobby', hash: 'avatars' },
-  { label: 'Stage Circuit', hash: 'levels' },
-  { label: 'Campus Clash', hash: 'rankings' },
+  { label: 'Missions', hash: 'levels' },
+  { label: 'Avatars', hash: 'avatars' },
+  { label: 'Battleground', hash: 'rankings' },
   { label: 'Rewards', hash: 'prizes' },
-  { label: 'FAQ', hash: 'faq' },
+  { label: 'Rules', hash: 'faq' },
 ];
 
 export function SiteHeader() {
@@ -60,61 +60,61 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#08060f]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-[69px] max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-6 sm:pt-3">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-white/10 bg-[#070713]/85 px-3.5 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:h-16 sm:px-5">
           <Link to="/" aria-label="FUTUREVERSE 2027 Home" className="inline-flex items-center">
             <FutureverseLogo />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
             {SECTION_LINKS.map((item) => (
               <button
                 key={item.hash}
                 type="button"
                 onClick={() => goToSection(item.hash)}
-                className="cursor-pointer text-sm font-medium text-white/75 transition hover:text-white"
+                className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-white/75 transition hover:text-[#00e5ff]"
               >
                 {item.label}
               </button>
             ))}
             <Link
               to="/leaderboard/individual"
-              className="text-sm font-medium text-[#c084fc] transition hover:text-white"
+              className="text-xs font-semibold uppercase tracking-wider text-[#c4b5fd] transition hover:text-white"
             >
-              Live Board
+              Rankings
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {player ? (
               <>
                 <Link
                   to="/dashboard"
-                  className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white/90 transition hover:bg-white/[0.09] sm:inline-flex"
+                  className="hidden items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/[0.09] sm:inline-flex"
                 >
-                  <LayoutDashboard className="h-4 w-4 text-[#3dc8ff]" aria-hidden="true" />
+                  <LayoutDashboard className="h-3.5 w-3.5 text-[#00e5ff]" aria-hidden="true" />
                   Dashboard
                 </Link>
                 <Link
                   to="/play"
-                  className="fv-cta inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-white"
+                  className="fv-cta inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider text-white"
                 >
-                  Arena
+                  Play
                 </Link>
               </>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 text-sm font-medium text-white/85 transition hover:bg-white/[0.08]"
+                  className="inline-flex items-center rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 transition hover:bg-white/[0.08]"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="fv-cta hidden items-center rounded-full px-5 py-2 text-sm font-semibold text-white sm:inline-flex"
+                  className="fv-cta hidden items-center rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider text-white sm:inline-flex"
                 >
-                  Join Arena
+                  Play Free
                 </Link>
               </>
             )}
@@ -143,7 +143,7 @@ export function SiteHeader() {
         }}
       >
         <div
-          className="ml-auto flex h-[100svh] w-[min(20rem,84vw)] flex-col justify-between border-l border-[#a78bfa]/20 bg-[#0d0818] p-5 text-white shadow-2xl"
+          className="ml-auto flex h-[100svh] w-[min(20rem,84vw)] flex-col justify-between border-l border-[#00e5ff]/25 bg-[#070713] p-5 text-white shadow-2xl"
           style={{
             paddingTop: 'max(1.25rem, env(safe-area-inset-top, 0px))',
             paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))',
@@ -177,10 +177,10 @@ export function SiteHeader() {
               <Link
                 to="/leaderboard/individual"
                 onClick={closeDrawer}
-                className="flex items-center gap-2 rounded-xl px-3 py-3 text-base font-medium text-[#c084fc] hover:bg-white/[0.06]"
+                className="flex items-center gap-2 rounded-xl px-3 py-3 text-base font-medium text-[#00e5ff] hover:bg-white/[0.06]"
               >
                 <Trophy className="h-4 w-4" aria-hidden="true" />
-                Live Leaderboards
+                Live Rankings
               </Link>
             </nav>
           </div>
@@ -191,22 +191,22 @@ export function SiteHeader() {
                 <Link
                   to="/dashboard"
                   onClick={closeDrawer}
-                  className="flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-3 text-sm font-semibold text-white"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-3 text-sm font-semibold text-white"
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                  Student Dashboard ({player.playerCode})
+                  Dashboard ({player.playerCode})
                 </Link>
                 <Link
                   to="/play"
                   onClick={closeDrawer}
-                  className="fv-cta flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white"
+                  className="fv-cta flex items-center justify-center rounded-xl px-4 py-3 text-sm font-bold text-white"
                 >
-                  Open Game Arena
+                  Enter Arena
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex items-center justify-center gap-2 rounded-full py-2.5 text-xs text-white/60 hover:text-white"
+                  className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs text-white/60 hover:text-white"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   Sign out
@@ -217,14 +217,14 @@ export function SiteHeader() {
                 <Link
                   to="/register"
                   onClick={closeDrawer}
-                  className="fv-cta flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white"
+                  className="fv-cta flex items-center justify-center rounded-xl px-4 py-3 text-sm font-bold text-white"
                 >
-                  Join Arena Free
+                  Start Free Run
                 </Link>
                 <Link
                   to="/login"
                   onClick={closeDrawer}
-                  className="flex items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white/90"
+                  className="flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white/90"
                 >
                   Sign in
                 </Link>
