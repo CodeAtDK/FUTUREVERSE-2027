@@ -4,6 +4,16 @@ export type QuestionType = 'avatar' | 'world' | 'decision' | 'mcq_timed' | 'miss
 
 export type InterestScope = 'india' | 'international' | 'both' | 'none';
 
+export type StudyDestinationChoice = 'india' | 'abroad' | 'both' | 'undecided';
+
+export interface CareerLaunchpadData {
+  higherEdPlan: string;
+  studyDestination: StudyDestinationChoice;
+  dreamIndiaUniversity?: string | null;
+  dreamAbroadCountry?: string | null;
+  dreamAbroadUniversity?: string | null;
+}
+
 export type ReferralStatus = 'pending' | 'sent' | 'contacted' | 'enrolled' | 'withdrawn';
 
 export type PrizeTier = 'national_champion' | 'runner_up' | 'top_10' | 'college_champion';
@@ -71,6 +81,7 @@ export interface FutureProfileData {
   traits: Record<string, number>;
   recommendedTracks: string[];
   certificateCode: string;
+  launchpad?: CareerLaunchpadData | null;
 }
 
 export const LEVEL_META = [

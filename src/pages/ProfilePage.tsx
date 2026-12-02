@@ -187,6 +187,29 @@ export function ProfilePage() {
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#aba3c6]">
               {data.profile.summary}
             </p>
+            {data.profile.launchpad && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full border border-[#32d2ff]/30 bg-[#32d2ff]/10 px-3 py-1 text-xs font-medium text-[#32d2ff]">
+                  Goal: {data.profile.launchpad.higherEdPlan.replace(/_/g, ' ')}
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/85">
+                  Arena Base: {data.profile.launchpad.studyDestination.toUpperCase()}
+                </span>
+                {data.profile.launchpad.dreamIndiaUniversity && (
+                  <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/85">
+                    India Target: {data.profile.launchpad.dreamIndiaUniversity}
+                  </span>
+                )}
+                {data.profile.launchpad.dreamAbroadCountry && (
+                  <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/85">
+                    Global Hub: {data.profile.launchpad.dreamAbroadCountry}
+                    {data.profile.launchpad.dreamAbroadUniversity
+                      ? ` · ${data.profile.launchpad.dreamAbroadUniversity}`
+                      : ''}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <motion.div

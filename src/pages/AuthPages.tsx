@@ -187,7 +187,7 @@ export function RegisterPage() {
               enterKeyHint="search"
               value={collegeSearch}
               onChange={(e) => setCollegeSearch(e.target.value)}
-              placeholder="Filter colleges (e.g., IIT, BITS, DU, VIT)..."
+              placeholder="Filter colleges (e.g., Miranda, MAIT, Gargi, JIIT, DU)..."
               className="fv-input mt-1.5 text-sm"
             />
             <select
@@ -198,7 +198,7 @@ export function RegisterPage() {
               onChange={(e) => setCollegeId(e.target.value)}
               className="fv-input mt-2 text-sm"
             >
-              <option value="">-- Choose your college --</option>
+              <option value="">-- Choose your college ({filteredColleges.length} available) --</option>
               {filteredColleges.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.city})

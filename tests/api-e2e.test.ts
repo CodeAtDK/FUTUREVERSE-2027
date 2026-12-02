@@ -263,4 +263,135 @@ describe('FUTUREVERSE 2027 End-to-End API & Security', () => {
     expect(lb.qualifyingSoon).toHaveLength(1);
     expect(lb.qualifyingSoon[0].collegeId).toBe('col_iitd');
   });
+
+  it('seeds deduplicated DU/IPU/JIIT colleges and persists Level 5 Career Launchpad intent + exports', async () => {
+    const db = createTestD1();
+    const env = makeEnv(db);
+    const app = createApp();
+
+    // 1. Verify full deduplicated college directory
+    const colRes = await req(app, env, '/api/colleges');
+    expect(colRes.status).toBe(200);
+    const colJson = (await colRes.json()) as { colleges: Array<{ id: string; name: string }> };
+    const names = new Set(colJson.colleges.map((c) => c.name));
+    expect(colJson.colleges.length).toBeGreaterThanOrEqual(74);
+    expect(names.has('Miranda House (DU)')).toBe(true);
+    expect(names.has('PGDAV College (DU)')).toBe(true);
+    expect(names.has('MAIT - Maharaja Agrasen Institute of Technology (IPU)')).toBe(true);
+    expect(names.has('Jaypee Institute of Information Technology (JIIT Sector 62)')).toBe(true);
+    expect(names.has('Shaheed Sukhdev College of Business Studies (DU)')).toBe(true);
+
+    // 2. Register student at Miranda House & play through Level 5 with Abroad Launchpad intent
+    const reg = await req(app, env, '/api/auth/register', {
+      method: 'POST',
+      body: {
+        fullName: 'Ananya Sharma',
+        nickname: 'AnanyaS',
+        email: 'ananya@miranda.du.ac.in',
+        phone: '+91 9811122233',
+        password: 'Password@2027',
+        collegeId: 'col_du_miranda',
+        degree: 'B.Sc (Hons)',
+        graduationYear: 2027,
+      },
+    });
+    expect(reg.status).toBe(201);
+    const cookie = extractCookie(reg);
+
+    const sesJson = (await (await req(app, env, '/api/game/session', { cookie })).json()) as any;
+    const qs = sesJson.questions as Array<any>;
+
+    for (const level of [1, 2, 3]) {
+      const levelQs = qs.filter((q) => q.level === level);
+      expect(
+        (
+          await req(app, env, `/api/game/level/${level}`, {
+            method: 'POST',
+            cookie,
+            body: {
+              responses: levelQs.map((q) => ({ questionId: q.id, selectedOptionId: q.options[0].id })),
+            },
+          })
+        ).status
+      ).toBe(200);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const nextJson = (await (await req(app, env, '/api/game/arena/next', { cookie })).json()) as any;
+      const seedQ = SEED_QUESTIONS.find((q) => q.id === nextJson.question.id)!;
+      const correctOpt = seedQ.options.find((o) => o.isCorrect)!;
+      expect(
+        (
+          await req(app, env, '/api/game/arena/answer', {
+            method: 'POST',
+            cookie,
+            body: { questionId: nextJson.question.id, selectedOptionId: correctOpt.id },
+          })
+        ).status
+      ).toBe(200);
+    }
+
+    const l5Qs = qs.filter((q) => q.level === 5);
+    const l5Submit = await req(app, env, '/api/game/level/5', {
+      method: 'POST',
+      cookie,
+      body: {
+        responses: l5Qs.map((q) => ({
+          questionId: q.id,
+          selectedOptionId: q.options[0].id,
+          missionStatement: 'Scale clean fintech & climate systems.',
+        })),
+        careerLaunchpad: {
+          higherEdPlan: 'mba_management',
+          studyDestination: 'abroad',
+          dreamIndiaUniversity: null,
+          dreamAbroadCountry: 'United Kingdom',
+          dreamAbroadUniversity: 'London Business School',
+        },
+      },
+    });
+    expect(l5Submit.status).toBe(200);
+
+    const compJson = (
+      await (await req(app, env, '/api/game/complete', { method: 'POST', cookie })).json()
+    ) as any;
+    expect(compJson.profile.launchpad).toEqual({
+      higherEdPlan: 'mba_management',
+      studyDestination: 'abroad',
+      dreamIndiaUniversity: null,
+      dreamAbroadCountry: 'United Kingdom',
+      dreamAbroadUniversity: 'London Business School',
+    });
+
+    // 3. Super Admin sees launchpadStats & career_insights CSV; Lead Manager cannot access career_insights CSV
+    const superLogin = await req(app, env, '/api/admin/login', {
+      method: 'POST',
+      body: { email: 'superadmin@futureverse2027.in', password: 'SuperAdmin@2027!' },
+    });
+    expect(superLogin.status).toBe(200);
+    const superCookie = extractCookie(superLogin);
+
+    const analyticsJson = (
+      await (await req(app, env, '/api/admin/analytics', { cookie: superCookie })).json()
+    ) as any;
+    expect(analyticsJson.launchpadStats.totalCaptured).toBe(1);
+    expect(analyticsJson.launchpadStats.abroad).toBe(1);
+
+    const insightsRes = await req(app, env, '/api/admin/reports/career_insights', {
+      cookie: superCookie,
+    });
+    expect(insightsRes.status).toBe(200);
+    const csvText = await insightsRes.text();
+    expect(csvText).toContain('Miranda House (DU)');
+    expect(csvText).toContain('London Business School');
+
+    const leadLogin = await req(app, env, '/api/admin/login', {
+      method: 'POST',
+      body: { email: 'leads@futureverse2027.in', password: 'LeadManager@2027!' },
+    });
+    const leadCookie = extractCookie(leadLogin);
+    expect(
+      (await req(app, env, '/api/admin/reports/career_insights', { cookie: leadCookie })).status
+    ).toBe(403);
+  });
 });

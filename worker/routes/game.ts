@@ -2,7 +2,12 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { and, asc, eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
-import type { ClientQuestion, QuestionOption, QuestionType } from '../../shared/types';
+import type {
+  CareerLaunchpadData,
+  ClientQuestion,
+  QuestionOption,
+  QuestionType,
+} from '../../shared/types';
 import { createDb, type AppEnv } from '../db';
 import {
   answers,
@@ -18,6 +23,7 @@ import {
   buildFutureProfile,
   capLevelScores,
   evaluateOptionScore,
+  formatFutureProfileRow,
   shuffleAndPickIds,
 } from '../lib/scoring';
 
@@ -124,17 +130,16 @@ gameRoutes.get('/session', async (c) => {
     questions: nonArenaQuestions,
     answeredQuestionIds: Array.from(answeredIds),
     score: existingScore[0] ?? null,
-    profile: existingProfile[0]
-      ? {
-          archetypeTitle: existingProfile[0].archetypeTitle,
-          archetypeCode: existingProfile[0].archetypeCode,
-          summary: existingProfile[0].summary,
-          traits: JSON.parse(existingProfile[0].traitsJson),
-          recommendedTracks: JSON.parse(existingProfile[0].recommendedTracksJson),
-          certificateCode: existingProfile[0].certificateCode,
-        }
-      : null,
+    profile: existingProfile[0] ? formatFutureProfileRow(existingProfile[0]) : null,
   });
+});
+
+const careerLaunchpadSchema = z.object({
+  higherEdPlan: z.string().trim().min(1).max(120),
+  studyDestination: z.enum(['india', 'abroad', 'both', 'undecided']),
+  dreamIndiaUniversity: z.string().trim().max(180).optional().nullable(),
+  dreamAbroadCountry: z.string().trim().max(100).optional().nullable(),
+  dreamAbroadUniversity: z.string().trim().max(180).optional().nullable(),
 });
 
 const levelSubmitSchema = z.object({
@@ -147,6 +152,7 @@ const levelSubmitSchema = z.object({
       })
     )
     .min(1),
+  careerLaunchpad: careerLaunchpadSchema.optional(),
 });
 
 gameRoutes.post('/level/:level', async (c) => {
@@ -189,7 +195,8 @@ gameRoutes.post('/level/:level', async (c) => {
   const questionMap = new Map(levelQuestions.map((q) => [q.id, q]));
   const now = new Date().toISOString();
 
-  for (const item of parsed.data.responses) {
+  for (let i = 0; i < parsed.data.responses.length; i++) {
+    const item = parsed.data.responses[i];
     const q = questionMap.get(item.questionId);
     if (!q) continue;
     const options = JSON.parse(q.optionsJson) as QuestionOption[];
@@ -202,9 +209,14 @@ gameRoutes.post('/level/:level', async (c) => {
       null
     );
 
-    const payloadJson = item.missionStatement
-      ? JSON.stringify({ missionStatement: item.missionStatement })
-      : null;
+    const isLastLevel5Item = levelNum === 5 && i === parsed.data.responses.length - 1;
+    const payloadObj: Record<string, unknown> = {};
+    if (item.missionStatement) payloadObj.missionStatement = item.missionStatement;
+    if (isLastLevel5Item && parsed.data.careerLaunchpad) {
+      payloadObj.careerLaunchpad = parsed.data.careerLaunchpad;
+    }
+    const payloadJson =
+      Object.keys(payloadObj).length > 0 ? JSON.stringify(payloadObj) : null;
 
     await db
       .insert(answers)
@@ -454,14 +466,7 @@ gameRoutes.post('/complete', async (c) => {
   if (session.status === 'completed' && existingScore.length > 0 && existingProfile.length > 0) {
     return c.json({
       score: existingScore[0],
-      profile: {
-        archetypeTitle: existingProfile[0].archetypeTitle,
-        archetypeCode: existingProfile[0].archetypeCode,
-        summary: existingProfile[0].summary,
-        traits: JSON.parse(existingProfile[0].traitsJson),
-        recommendedTracks: JSON.parse(existingProfile[0].recommendedTracksJson),
-        certificateCode: existingProfile[0].certificateCode,
-      },
+      profile: formatFutureProfileRow(existingProfile[0]),
     });
   }
 
@@ -484,6 +489,7 @@ gameRoutes.post('/complete', async (c) => {
 
   const rawByLevel: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const traitTotals: Record<string, number> = {};
+  let launchpad: CareerLaunchpadData | null = null;
 
   for (const row of sessionAnswers) {
     rawByLevel[row.question.level] =
@@ -495,6 +501,18 @@ gameRoutes.post('/complete', async (c) => {
         for (const [k, v] of Object.entries(chosen.traits)) {
           traitTotals[k] = (traitTotals[k] ?? 0) + v;
         }
+      }
+    }
+    if (row.answer.responsePayloadJson) {
+      try {
+        const parsedPayload = JSON.parse(row.answer.responsePayloadJson) as {
+          careerLaunchpad?: CareerLaunchpadData;
+        };
+        if (parsedPayload.careerLaunchpad) {
+          launchpad = parsedPayload.careerLaunchpad;
+        }
+      } catch {
+        // ignore malformed legacy payload
       }
     }
   }
@@ -550,6 +568,11 @@ gameRoutes.post('/complete', async (c) => {
       summary: builtProfile.summary,
       traitsJson: JSON.stringify(builtProfile.traits),
       recommendedTracksJson: JSON.stringify(builtProfile.recommendedTracks),
+      higherEdPlan: launchpad?.higherEdPlan ?? null,
+      studyDestination: launchpad?.studyDestination ?? null,
+      dreamIndiaUniversity: launchpad?.dreamIndiaUniversity || null,
+      dreamAbroadCountry: launchpad?.dreamAbroadCountry || null,
+      dreamAbroadUniversity: launchpad?.dreamAbroadUniversity || null,
       certificateCode,
       createdAt: completedAt,
     })
@@ -568,13 +591,6 @@ gameRoutes.post('/complete', async (c) => {
 
   return c.json({
     score: finalScore[0],
-    profile: {
-      archetypeTitle: finalProfile[0].archetypeTitle,
-      archetypeCode: finalProfile[0].archetypeCode,
-      summary: finalProfile[0].summary,
-      traits: JSON.parse(finalProfile[0].traitsJson),
-      recommendedTracks: JSON.parse(finalProfile[0].recommendedTracksJson),
-      certificateCode: finalProfile[0].certificateCode,
-    },
+    profile: formatFutureProfileRow(finalProfile[0]),
   });
 });

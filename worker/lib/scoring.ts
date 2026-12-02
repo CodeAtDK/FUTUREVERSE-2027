@@ -1,4 +1,9 @@
-import type { QuestionOption } from '../../shared/types';
+import type {
+  CareerLaunchpadData,
+  FutureProfileData,
+  QuestionOption,
+  StudyDestinationChoice,
+} from '../../shared/types';
 
 export const LEVEL_CAPS: Record<number, number> = {
   1: 10,
@@ -178,5 +183,40 @@ export function buildFutureProfile(
     summary: `${best.summary} ${readinessTag}`,
     traits: normalizedTraits,
     recommendedTracks: best.tracks,
+  };
+}
+
+export function formatFutureProfileRow(row: {
+  archetypeTitle: string;
+  archetypeCode: string;
+  summary: string;
+  traitsJson: string;
+  recommendedTracksJson: string;
+  certificateCode: string;
+  higherEdPlan?: string | null;
+  studyDestination?: string | null;
+  dreamIndiaUniversity?: string | null;
+  dreamAbroadCountry?: string | null;
+  dreamAbroadUniversity?: string | null;
+}): FutureProfileData {
+  const launchpad: CareerLaunchpadData | null =
+    row.higherEdPlan && row.studyDestination
+      ? {
+          higherEdPlan: row.higherEdPlan,
+          studyDestination: row.studyDestination as StudyDestinationChoice,
+          dreamIndiaUniversity: row.dreamIndiaUniversity ?? null,
+          dreamAbroadCountry: row.dreamAbroadCountry ?? null,
+          dreamAbroadUniversity: row.dreamAbroadUniversity ?? null,
+        }
+      : null;
+
+  return {
+    archetypeTitle: row.archetypeTitle,
+    archetypeCode: row.archetypeCode,
+    summary: row.summary,
+    traits: JSON.parse(row.traitsJson),
+    recommendedTracks: JSON.parse(row.recommendedTracksJson),
+    certificateCode: row.certificateCode,
+    launchpad,
   };
 }

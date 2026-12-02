@@ -18,14 +18,13 @@ export async function ensureSeeded(d1: D1Database, db: Database): Promise<void> 
 }
 
 export async function runSeed(db: Database): Promise<void> {
-  const existingQuestions = await db.select({ total: count() }).from(questions);
-  if ((existingQuestions[0]?.total ?? 0) > 0) {
-    return;
-  }
-
   const now = new Date().toISOString();
 
+  // Always sync any newly added SEED_COLLEGES safely onto existing D1 instances
+  const existingColleges = await db.select({ id: colleges.id }).from(colleges);
+  const existingIds = new Set(existingColleges.map((c) => c.id));
   for (const col of SEED_COLLEGES) {
+    if (existingIds.has(col.id)) continue;
     await db
       .insert(colleges)
       .values({
@@ -38,6 +37,11 @@ export async function runSeed(db: Database): Promise<void> {
         createdAt: now,
       })
       .onConflictDoNothing();
+  }
+
+  const existingQuestions = await db.select({ total: count() }).from(questions);
+  if ((existingQuestions[0]?.total ?? 0) > 0) {
+    return;
   }
 
   for (const q of SEED_QUESTIONS) {

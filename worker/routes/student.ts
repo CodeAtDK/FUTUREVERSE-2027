@@ -15,6 +15,7 @@ import {
 } from '../db/schema';
 import { getLeaderboardsData } from '../lib/leaderboards';
 import { requirePlayer, type AppVariables } from '../lib/rbac';
+import { formatFutureProfileRow } from '../lib/scoring';
 import { COLLEGE_MIN_PARTICIPANTS } from '../../shared/types';
 
 export const studentRoutes = new Hono<{ Bindings: AppEnv; Variables: AppVariables }>();
@@ -99,16 +100,7 @@ studentRoutes.get('/dashboard', async (c) => {
     session: sessionRows[0] ?? null,
     score: scoreRows[0] ?? null,
     individualRank,
-    profile: profileRows[0]
-      ? {
-          archetypeTitle: profileRows[0].archetypeTitle,
-          archetypeCode: profileRows[0].archetypeCode,
-          summary: profileRows[0].summary,
-          traits: JSON.parse(profileRows[0].traitsJson),
-          recommendedTracks: JSON.parse(profileRows[0].recommendedTracksJson),
-          certificateCode: profileRows[0].certificateCode,
-        }
-      : null,
+    profile: profileRows[0] ? formatFutureProfileRow(profileRows[0]) : null,
     latestConsent: consentRows[0] ?? null,
     allConsents: consentRows,
   });

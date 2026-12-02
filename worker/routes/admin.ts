@@ -157,6 +157,34 @@ adminRoutes.get('/analytics', requireAdmin(), async (c) => {
     if (s.currentLevel >= 5) levelFunnel.level5++;
   }
 
+  const allProfiles = await db
+    .select({
+      higherEdPlan: futureProfiles.higherEdPlan,
+      studyDestination: futureProfiles.studyDestination,
+    })
+    .from(futureProfiles);
+
+  const launchpadStats = {
+    totalCaptured: 0,
+    india: 0,
+    abroad: 0,
+    both: 0,
+    undecided: 0,
+    byPlan: {} as Record<string, number>,
+  };
+  for (const p of allProfiles) {
+    if (!p.studyDestination && !p.higherEdPlan) continue;
+    launchpadStats.totalCaptured++;
+    if (p.studyDestination === 'india') launchpadStats.india++;
+    else if (p.studyDestination === 'abroad') launchpadStats.abroad++;
+    else if (p.studyDestination === 'both') launchpadStats.both++;
+    else launchpadStats.undecided++;
+
+    if (p.higherEdPlan) {
+      launchpadStats.byPlan[p.higherEdPlan] = (launchpadStats.byPlan[p.higherEdPlan] ?? 0) + 1;
+    }
+  }
+
   return c.json({
     overview: {
       totalPlayers,
@@ -168,6 +196,7 @@ adminRoutes.get('/analytics', requireAdmin(), async (c) => {
     },
     levelFunnel,
     preferenceStats,
+    launchpadStats,
   });
 });
 
@@ -532,6 +561,11 @@ adminRoutes.get(
         collegeName: colleges.name,
         totalScore: scores.totalScore,
         archetypeTitle: futureProfiles.archetypeTitle,
+        higherEdPlan: futureProfiles.higherEdPlan,
+        studyDestination: futureProfiles.studyDestination,
+        dreamIndiaUniversity: futureProfiles.dreamIndiaUniversity,
+        dreamAbroadCountry: futureProfiles.dreamAbroadCountry,
+        dreamAbroadUniversity: futureProfiles.dreamAbroadUniversity,
       })
       .from(referrals)
       .innerJoin(consents, eq(referrals.consentId, consents.id))
@@ -564,6 +598,11 @@ adminRoutes.get(
         collegeName: permitted.has('college') ? r.collegeName : '[Not permitted]',
         totalScore: permitted.has('totalScore') ? r.totalScore : null,
         archetypeTitle: permitted.has('futureProfile') ? r.archetypeTitle : null,
+        higherEdPlan: permitted.has('futureProfile') ? r.higherEdPlan : null,
+        studyDestination: permitted.has('futureProfile') ? r.studyDestination : null,
+        dreamIndiaUniversity: permitted.has('futureProfile') ? r.dreamIndiaUniversity : null,
+        dreamAbroadCountry: permitted.has('futureProfile') ? r.dreamAbroadCountry : null,
+        dreamAbroadUniversity: permitted.has('futureProfile') ? r.dreamAbroadUniversity : null,
       };
     });
 
@@ -753,18 +792,40 @@ adminRoutes.get('/reports/:type', requireAdmin(), async (c) => {
         email: players.email,
         phone: players.phone,
         collegeName: colleges.name,
+        higherEdPlan: futureProfiles.higherEdPlan,
+        studyDestination: futureProfiles.studyDestination,
+        dreamIndiaUniversity: futureProfiles.dreamIndiaUniversity,
+        dreamAbroadCountry: futureProfiles.dreamAbroadCountry,
+        dreamAbroadUniversity: futureProfiles.dreamAbroadUniversity,
       })
       .from(referrals)
       .innerJoin(consents, eq(referrals.consentId, consents.id))
       .innerJoin(partners, eq(referrals.partnerId, partners.id))
       .innerJoin(players, eq(referrals.playerId, players.id))
       .innerJoin(colleges, eq(players.collegeId, colleges.id))
+      .leftJoin(futureProfiles, eq(players.id, futureProfiles.playerId))
       .where(and(eq(consents.consentGiven, true)));
 
     const csv = toCsv(
-      ['Referral ID', 'Player ID', 'Partner', 'Status', 'Consented At', 'Name', 'Email', 'Phone', 'College'],
+      [
+        'Referral ID',
+        'Player ID',
+        'Partner',
+        'Status',
+        'Consented At',
+        'Name',
+        'Email',
+        'Phone',
+        'College',
+        'Higher Ed Plan',
+        'Study Destination',
+        'Dream India University',
+        'Dream Abroad Country',
+        'Dream Abroad University',
+      ],
       rows.map((r) => {
         const permitted = new Set(JSON.parse(r.permittedFieldsJson) as string[]);
+        const allowProfile = permitted.has('futureProfile');
         return [
           r.referralId,
           r.playerCode,
@@ -775,6 +836,11 @@ adminRoutes.get('/reports/:type', requireAdmin(), async (c) => {
           permitted.has('email') ? r.email : '[Not permitted]',
           permitted.has('phone') ? r.phone : '[Not permitted]',
           permitted.has('college') ? r.collegeName : '[Not permitted]',
+          allowProfile ? (r.higherEdPlan ?? '') : '[Not permitted]',
+          allowProfile ? (r.studyDestination ?? '') : '[Not permitted]',
+          allowProfile ? (r.dreamIndiaUniversity ?? '') : '[Not permitted]',
+          allowProfile ? (r.dreamAbroadCountry ?? '') : '[Not permitted]',
+          allowProfile ? (r.dreamAbroadUniversity ?? '') : '[Not permitted]',
         ];
       })
     );
@@ -782,6 +848,62 @@ adminRoutes.get('/reports/:type', requireAdmin(), async (c) => {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="futureverse-consented-leads.csv"',
+      },
+    });
+  }
+
+  if (type === 'career_insights') {
+    if (auth.role !== 'super_admin') {
+      return c.json({ error: 'Only Super Admin can export career insights.' }, 403);
+    }
+    const rows = await db
+      .select({
+        playerCode: players.playerCode,
+        collegeName: colleges.name,
+        degree: players.degree,
+        graduationYear: players.graduationYear,
+        archetypeTitle: futureProfiles.archetypeTitle,
+        higherEdPlan: futureProfiles.higherEdPlan,
+        studyDestination: futureProfiles.studyDestination,
+        dreamIndiaUniversity: futureProfiles.dreamIndiaUniversity,
+        dreamAbroadCountry: futureProfiles.dreamAbroadCountry,
+        dreamAbroadUniversity: futureProfiles.dreamAbroadUniversity,
+      })
+      .from(futureProfiles)
+      .innerJoin(players, eq(futureProfiles.playerId, players.id))
+      .innerJoin(colleges, eq(players.collegeId, colleges.id))
+      .orderBy(desc(futureProfiles.createdAt));
+
+    const csv = toCsv(
+      [
+        'Player ID',
+        'College',
+        'Degree',
+        'Graduation Year',
+        'Archetype',
+        'Higher Ed Plan',
+        'Study Destination',
+        'Dream India University',
+        'Dream Abroad Country',
+        'Dream Abroad University',
+      ],
+      rows.map((r) => [
+        r.playerCode,
+        r.collegeName,
+        r.degree,
+        r.graduationYear,
+        r.archetypeTitle,
+        r.higherEdPlan ?? '',
+        r.studyDestination ?? '',
+        r.dreamIndiaUniversity ?? '',
+        r.dreamAbroadCountry ?? '',
+        r.dreamAbroadUniversity ?? '',
+      ])
+    );
+    return new Response(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="futureverse-career-insights.csv"',
       },
     });
   }

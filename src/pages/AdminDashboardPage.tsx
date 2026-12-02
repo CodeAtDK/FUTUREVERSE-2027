@@ -270,6 +270,15 @@ export function AdminDashboardPage() {
               Consented Leads CSV
             </a>
           )}
+          {admin.role === 'super_admin' && (
+            <a
+              href="/api/admin/reports/career_insights"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[0.08]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#3dc8ff]" aria-hidden="true" />
+              Career Insights CSV
+            </a>
+          )}
           <button
             type="button"
             onClick={handleLogout}
@@ -361,6 +370,32 @@ export function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+
+            {analytics.launchpadStats && (
+              <div className="fv-card rounded-3xl p-6">
+                <h2 className="font-display text-lg font-bold text-white">
+                  In-Game 2030 Career Launchpad Signals ({analytics.launchpadStats.totalCaptured} captured)
+                </h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                  {[
+                    ['India Target', analytics.launchpadStats.india],
+                    ['Abroad Target', analytics.launchpadStats.abroad],
+                    ['Open to Both', analytics.launchpadStats.both],
+                    ['Undecided', analytics.launchpadStats.undecided],
+                  ].map(([lbl, val]) => (
+                    <div
+                      key={String(lbl)}
+                      className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                    >
+                      <div className="font-mono-tech text-xl font-bold text-[#c084fc]">
+                        {String(val)}
+                      </div>
+                      <div className="mt-0.5 text-xs text-[#a39cb8]">{lbl}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

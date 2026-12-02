@@ -12,6 +12,7 @@ export interface SeedQuestion {
 }
 
 export const SEED_COLLEGES = [
+  // Existing Pan-India Seed Campuses
   { id: 'col_iitb', name: 'IIT Bombay', city: 'Mumbai', state: 'Maharashtra' },
   { id: 'col_iitd', name: 'IIT Delhi', city: 'New Delhi', state: 'Delhi' },
   { id: 'col_iitm', name: 'IIT Madras', city: 'Chennai', state: 'Tamil Nadu' },
@@ -32,6 +33,69 @@ export const SEED_COLLEGES = [
   { id: 'col_presidency', name: 'Presidency University', city: 'Kolkata', state: 'West Bengal' },
   { id: 'col_symbi', name: 'Symbiosis Institute of Technology', city: 'Pune', state: 'Maharashtra' },
   { id: 'col_bhu', name: 'Banaras Hindu University (BHU)', city: 'Varanasi', state: 'Uttar Pradesh' },
+
+  // Delhi University — North Campus
+  { id: 'col_du_kirori_mal', name: 'Kirori Mal College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_daulat_ram', name: 'Daulat Ram College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_hansraj', name: 'Hansraj College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_hindu', name: 'Hindu College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_lady_irwin', name: 'Lady Irwin College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_ipcw', name: 'Indraprastha College for Women (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_miranda', name: 'Miranda House (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_sgtb_khalsa', name: 'Sri Guru Tegh Bahadur Khalsa College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_ramjas', name: 'Ramjas College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_satyawati', name: 'Satyawati College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_lakshmibai', name: 'Lakshmibai College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_shyam_lal', name: 'Shyam Lal College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_kalindi', name: 'Kalindi College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_maharaja_agrasen', name: 'Maharaja Agrasen College (DU)', city: 'New Delhi', state: 'Delhi' },
+
+  // Delhi University — South Campus
+  { id: 'col_du_aryabhatta', name: 'Aryabhatta College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_gargi', name: 'Gargi College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_arsd', name: 'Atma Ram Sanatan Dharma College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_jmc', name: 'Jesus and Mary College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_maitreyi', name: 'Maitreyi College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_motilal_nehru', name: 'Motilal Nehru College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_rla', name: 'Ram Lal Anand College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_venky', name: 'Sri Venkateswara College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_rajdhani', name: 'Rajdhani College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_dcac', name: 'Delhi College of Arts and Commerce (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_ihe', name: 'Institute of Home Economics (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_pgdav', name: 'PGDAV College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_cvs', name: 'College of Vocational Studies (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_kamala_nehru', name: 'Kamala Nehru College (DU)', city: 'New Delhi', state: 'Delhi' },
+
+  // Delhi University — Off Campus & Specialized Institutions
+  { id: 'col_du_ddu', name: 'Deen Dayal Upadhyaya College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_zakir_husain', name: 'Zakir Husain Delhi College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_sbsc', name: 'Shaheed Bhagat Singh College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_sscbs', name: 'Shaheed Sukhdev College of Business Studies (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_shivaji', name: 'Shivaji College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_keshav', name: 'Keshav Mahavidyalaya (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_vivekananda', name: 'Vivekananda College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_mata_sundri', name: 'Mata Sundri College for Women (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_br_ambedkar', name: 'Dr. Bhim Rao Ambedkar College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_bhagini_nivedita', name: 'Bhagini Nivedita College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_ramanujan', name: 'Ramanujan College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_spmc', name: 'Shyama Prasad Mukherji College For Women (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_jdmc', name: 'Janki Devi Memorial College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_bharati', name: 'Bharati College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_mamc', name: 'Maulana Azad Medical College (MAMC)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_rajguru', name: 'Shaheed Rajguru College of Applied Sciences for Women (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_aurobindo', name: 'Sri Aurobindo College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_sggscc', name: 'Sri Guru Gobind Singh College of Commerce (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_shraddhanand', name: 'Swami Shraddhanand College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_dyal_singh', name: 'Dyal Singh College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_deshbandhu', name: 'Deshbandhu College (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_aditi', name: 'Aditi Mahavidyalaya (DU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_du_andc', name: 'Acharya Narendra Dev College (DU)', city: 'New Delhi', state: 'Delhi' },
+
+  // IPU & Delhi NCR Private/Tech Campuses
+  { id: 'col_ipu_mait', name: 'MAIT - Maharaja Agrasen Institute of Technology (IPU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_ipu_maims', name: 'MAIMS - Maharaja Agrasen Institute of Management Studies (IPU)', city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_ipu_bvcoe', name: "Bharati Vidyapeeth's College of Engineering (IPU)", city: 'New Delhi', state: 'Delhi' },
+  { id: 'col_jiit_62', name: 'Jaypee Institute of Information Technology (JIIT Sector 62)', city: 'Noida', state: 'Uttar Pradesh' },
 ];
 
 export const SEED_QUESTIONS: SeedQuestion[] = [
