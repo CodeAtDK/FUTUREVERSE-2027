@@ -50,10 +50,32 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Ensure Cloudflare D1 database exists and inject database_id
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node -e '
+            const { execSync } = require("node:child_process");
+            const fs = require("node:fs");
+            let list = JSON.parse(execSync("npx wrangler d1 list --json", { encoding: "utf8" }));
+            let db = list.find((d) => d.name === "futureverse-db");
+            if (!db) {
+              execSync("npx wrangler d1 create futureverse-db", { stdio: "inherit" });
+              list = JSON.parse(execSync("npx wrangler d1 list --json", { encoding: "utf8" }));
+              db = list.find((d) => d.name === "futureverse-db");
+            }
+            if (!db || !db.uuid) throw new Error("Failed to resolve futureverse-db UUID");
+            const toml = fs.readFileSync("wrangler.toml", "utf8");
+            fs.writeFileSync("wrangler.toml", toml.replace("00000000-0000-0000-0000-000000000000", db.uuid));
+            console.log("Resolved D1 database_id:", db.uuid);
+          '
+
       - name: Build production bundle
         run: npm run build
 
-      - name: Apply D1 database migrations (if Cloudflare secrets configured)
+      - name: Apply D1 database migrations
         if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -62,8 +84,7 @@ jobs:
 
       - name: Deploy Worker & Static Assets to Cloudflare
         if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config dist/futureverse_2027/wrangler.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --config dist/futureverse_2027/wrangler.json
