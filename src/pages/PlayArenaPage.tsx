@@ -363,7 +363,11 @@ export function PlayArenaPage() {
                         }`}
                       >
                         {q.type === 'avatar' && q.orderIndex === 1 && (
-                          <AvatarGlyph id={opt.id} size={46} />
+                          <AvatarGlyph
+                            id={opt.id}
+                            size={64}
+                            alt={`${opt.label} 3D cyber avatar`}
+                          />
                         )}
                         {q.type === 'world' && q.orderIndex === 1 && (
                           <WorldIllustration id={opt.id} />

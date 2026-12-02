@@ -1,75 +1,127 @@
-export function AvatarGlyph({ id, size = 52 }: { id: string; size?: number }) {
-  const palettes: Record<
-    string,
-    { from: string; to: string; accent: string; halo: string }
-  > = {
-    nova: { from: '#7C3AED', to: '#2563EB', accent: '#22D3EE', halo: '#A855F7' },
-    bolt: { from: '#9333EA', to: '#EC4899', accent: '#F472B6', halo: '#C084FC' },
-    lumen: { from: '#4F46E5', to: '#06B6D4', accent: '#67E8F9', halo: '#38BDF8' },
-    atlas: { from: '#2563EB', to: '#4338CA', accent: '#C084FC', halo: '#60A5FA' },
-    vertex: { from: '#A855F7', to: '#EC4899', accent: '#E879F9', halo: '#22D3EE' },
-  };
+import { useState } from 'react';
+
+const AVATAR_THEMES: Record<
+  string,
+  {
+    src: string;
+    name: string;
+    border: string;
+    glow: string;
+    backdrop: string;
+    accent: string;
+  }
+> = {
+  nova: {
+    src: '/avatars/nova.jpg',
+    name: 'Nova',
+    border: 'rgba(0, 229, 255, 0.52)',
+    glow: '0 0 28px -8px rgba(0, 229, 255, 0.55)',
+    backdrop: 'radial-gradient(circle at 50% 25%, rgba(0, 229, 255, 0.24), rgba(15, 16, 40, 0.96) 76%)',
+    accent: '#00e5ff',
+  },
+  bolt: {
+    src: '/avatars/bolt.jpg',
+    name: 'Bolt',
+    border: 'rgba(244, 114, 182, 0.52)',
+    glow: '0 0 28px -8px rgba(236, 72, 153, 0.55)',
+    backdrop: 'radial-gradient(circle at 50% 25%, rgba(244, 114, 182, 0.24), rgba(20, 12, 36, 0.96) 76%)',
+    accent: '#f472b6',
+  },
+  lumen: {
+    src: '/avatars/lumen.jpg',
+    name: 'Lumen',
+    border: 'rgba(56, 189, 248, 0.52)',
+    glow: '0 0 28px -8px rgba(56, 189, 248, 0.55)',
+    backdrop: 'radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.24), rgba(14, 18, 42, 0.96) 76%)',
+    accent: '#38bdf8',
+  },
+  atlas: {
+    src: '/avatars/atlas.jpg',
+    name: 'Atlas',
+    border: 'rgba(129, 140, 248, 0.55)',
+    glow: '0 0 28px -8px rgba(99, 102, 241, 0.55)',
+    backdrop: 'radial-gradient(circle at 50% 25%, rgba(129, 140, 248, 0.24), rgba(14, 16, 42, 0.96) 76%)',
+    accent: '#818cf8',
+  },
+  vertex: {
+    src: '/avatars/vertex.jpg',
+    name: 'Vertex',
+    border: 'rgba(232, 121, 249, 0.55)',
+    glow: '0 0 28px -8px rgba(168, 85, 247, 0.58)',
+    backdrop: 'radial-gradient(circle at 50% 25%, rgba(232, 121, 249, 0.24), rgba(19, 12, 38, 0.96) 76%)',
+    accent: '#e879f9',
+  },
+};
+
+export function AvatarGlyph({
+  id,
+  size = 56,
+  fluid = false,
+  frame = 'card',
+  alt = '',
+  className = '',
+}: {
+  id: string;
+  size?: number;
+  fluid?: boolean;
+  frame?: 'card' | 'bleed';
+  alt?: string;
+  className?: string;
+}) {
   const key = id.toLowerCase();
-  const pal = palettes[key] ?? palettes.nova;
+  const theme = AVATAR_THEMES[key];
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = theme?.src ?? null;
+  const showFallback = !src || failedSrc === src;
+  const accent = theme?.accent ?? '#00e5ff';
+
+  const containerStyle =
+    frame === 'card'
+      ? {
+          ...(fluid ? {} : { width: size, height: size }),
+          borderColor: theme?.border ?? 'rgba(0, 229, 255, 0.45)',
+          boxShadow: theme?.glow ?? '0 0 24px -8px rgba(0, 229, 255, 0.4)',
+          background: theme?.backdrop ?? '#0b0a1c',
+        }
+      : {
+          ...(fluid ? {} : { width: size, height: size }),
+          background: theme?.backdrop ?? '#0b0a1c',
+        };
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 88 88"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
+    <div
+      style={containerStyle}
+      className={`relative aspect-square shrink-0 overflow-hidden select-none ${
+        frame === 'card' ? 'rounded-2xl border' : ''
+      } ${className}`}
     >
-      <defs>
-        <linearGradient id={`av-${key}`} x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={pal.from} />
-          <stop offset="100%" stopColor={pal.to} />
-        </linearGradient>
-      </defs>
-      {/* Outer octagonal cyber shield */}
-      <polygon
-        points="28,6 60,6 82,28 82,60 60,82 28,82 6,60 6,28"
-        fill={`url(#av-${key})`}
-        fillOpacity="0.22"
-        stroke={pal.accent}
-        strokeWidth="1.8"
-      />
-      <circle
-        cx="44"
-        cy="44"
-        r="32"
-        stroke={pal.halo}
-        strokeOpacity="0.35"
-        strokeDasharray="5 5"
-        strokeWidth="1.2"
-      />
-      {/* Tech crest */}
-      <path d="M44 12L49 18H39L44 12Z" fill={pal.accent} />
-      {/* Armored Helmet Head */}
-      <path
-        d="M30 33C30 25.3 36.3 19 44 19C51.7 19 58 25.3 58 33V38.5C58 44.8 51.7 50 44 50C36.3 50 30 44.8 30 38.5V33Z"
-        fill="#0B0618"
-        stroke="#F8FAFC"
-        strokeWidth="1.9"
-      />
-      {/* Glowing Neon Cyber Visor */}
-      <path
-        d="M33 30.5H55L53 38H35L33 30.5Z"
-        fill={pal.accent}
-        fillOpacity="0.92"
-      />
-      <path d="M37 33.5H43" stroke="#0B0618" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M47 33.5H51" stroke="#0B0618" strokeWidth="1.6" strokeLinecap="round" />
-      {/* Cyber Shoulders & Reactor Core */}
-      <path
-        d="M20 68C23.5 57.5 32.5 53 44 53C55.5 53 64.5 57.5 68 68"
-        stroke={pal.accent}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <polygon points="44,56 49,62 44,68 39,62" fill={pal.accent} />
-    </svg>
+      {showFallback ? (
+        <svg viewBox="0 0 88 88" fill="none" aria-hidden="true" className="h-full w-full p-2">
+          <circle cx="44" cy="34" r="14" stroke={accent} strokeWidth="2.5" />
+          <path
+            d="M20 70C24 58 33 53 44 53C55 53 64 58 68 70"
+            stroke={accent}
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          decoding="async"
+          loading="eager"
+          onError={() => setFailedSrc(src)}
+          className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+        />
+      )}
+      {frame === 'card' && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_-18px_24px_-12px_rgba(5,5,13,0.72)]"
+        />
+      )}
+    </div>
   );
 }
 

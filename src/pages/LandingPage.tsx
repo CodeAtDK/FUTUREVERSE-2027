@@ -47,38 +47,53 @@ interface LeaderboardPreviewResponse {
 const AVATAR_CARDS = [
   {
     id: 'nova',
+    code: 'FV-01',
     name: 'Nova',
     role: 'AI Systems',
     rating: '94',
     perk: 'Builds sovereign intelligence & public digital rails.',
+    stats: ['Tech +3', 'Strategy +2'],
+    accent: '#00e5ff',
   },
   {
     id: 'bolt',
+    code: 'FV-02',
     name: 'Bolt',
     role: 'Venture Catalyst',
     rating: '96',
     perk: 'Launches zero-to-one products under campus constraints.',
+    stats: ['Velocity +3', 'Execution +2'],
+    accent: '#f472b6',
   },
   {
     id: 'lumen',
+    code: 'FV-03',
     name: 'Lumen',
     role: 'Impact Lead',
     rating: '95',
     perk: 'Designs human-centered climate & education breakthroughs.',
+    stats: ['Design +3', 'Empathy +2'],
+    accent: '#38bdf8',
   },
   {
     id: 'atlas',
+    code: 'FV-04',
     name: 'Atlas',
     role: 'Deep-Tech',
     rating: '94',
     perk: 'Engineers clean grids, robotics & orbital hardware.',
+    stats: ['Hardware +3', 'Systems +2'],
+    accent: '#818cf8',
   },
   {
     id: 'vertex',
+    code: 'FV-05',
     name: 'Vertex',
     role: 'Polymath',
     rating: '93',
     perk: 'Combines code, storytelling & interactive product craft.',
+    stats: ['Craft +3', 'Story +2'],
+    accent: '#e879f9',
   },
 ];
 
@@ -225,31 +240,75 @@ export function LandingPage() {
             </span>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-white/10 bg-[#05050d]/85 p-4">
+          <div className="mt-4 overflow-hidden rounded-2xl border border-white/12 bg-[#05050d]/90 p-4 sm:p-5">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentAvatar.id}
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
+                exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.2 }}
-                className="flex flex-col items-center gap-4 sm:flex-row"
+                className="flex flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:gap-5"
               >
-                <div className="animate-float-slow shrink-0">
-                  <AvatarGlyph id={currentAvatar.id} size={96} />
+                <div className="relative shrink-0 animate-float-slow">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-3 rounded-3xl opacity-45 blur-xl"
+                    style={{ background: currentAvatar.accent }}
+                  />
+                  <AvatarGlyph
+                    id={currentAvatar.id}
+                    fluid
+                    alt={`${currentAvatar.name} 3D cyber avatar portrait`}
+                    className="relative h-36 w-36 sm:h-40 sm:w-40"
+                  />
+                  <span
+                    className="font-mono-tech absolute bottom-2 left-2 rounded-md border border-white/15 bg-[#05050d]/85 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white/90 backdrop-blur-sm"
+                  >
+                    {currentAvatar.code}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1 text-center sm:text-left">
-                  <div className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">
-                    {currentAvatar.role}
+
+                <div className="flex min-w-0 flex-1 flex-col justify-between text-center sm:text-left">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                      <span
+                        className="font-mono-tech text-[11px] font-bold uppercase tracking-wider"
+                        style={{ color: currentAvatar.accent }}
+                      >
+                        {currentAvatar.role}
+                      </span>
+                      <span className="text-white/20" aria-hidden="true">
+                        •
+                      </span>
+                      <span className="font-mono-tech text-[10px] font-semibold text-[#b4bce0]">
+                        ARENA CLASS
+                      </span>
+                    </div>
+
+                    <h3 className="font-display mt-1 text-2xl font-bold text-white sm:text-[1.7rem]">
+                      {currentAvatar.name}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#a8b0d3]">
+                      {currentAvatar.perk}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                      {currentAvatar.stats.map((stat) => (
+                        <span
+                          key={stat}
+                          className="font-mono-tech rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#d9dcff]"
+                        >
+                          {stat}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-white">
-                    {currentAvatar.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm text-[#9ca3c9]">{currentAvatar.perk}</p>
-                  <div className="mt-3">
+
+                  <div className="mt-4 flex justify-center sm:justify-start">
                     <Link
                       to="/register"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#00e5ff] hover:text-white"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#00e5ff]/35 bg-[#00e5ff]/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#00e5ff] transition hover:border-[#00e5ff]/65 hover:bg-[#00e5ff]/20 hover:text-white"
                     >
                       Select {currentAvatar.name} in Level 1
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -260,23 +319,42 @@ export function LandingPage() {
             </AnimatePresence>
           </div>
 
-          <div className="mt-3 grid grid-cols-5 gap-2">
-            {AVATAR_CARDS.map((av, idx) => (
-              <motion.button
-                key={av.id}
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setActiveAvatarIdx(idx)}
-                className={`flex flex-col items-center rounded-2xl border py-2 text-[10px] font-bold transition ${
-                  idx === activeAvatarIdx
-                    ? 'border-[#00e5ff] bg-[#00e5ff]/15 text-white'
-                    : 'border-white/10 bg-white/[0.025] text-white/60 hover:text-white'
-                }`}
-              >
-                <AvatarGlyph id={av.id} size={30} />
-                <span className="mt-1">{av.name}</span>
-              </motion.button>
-            ))}
+          <div className="mt-3.5 grid grid-cols-5 gap-1.5 sm:gap-2.5">
+            {AVATAR_CARDS.map((av, idx) => {
+              const active = idx === activeAvatarIdx;
+              return (
+                <motion.button
+                  key={av.id}
+                  type="button"
+                  aria-pressed={active}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setActiveAvatarIdx(idx)}
+                  className={`group relative flex flex-col overflow-hidden rounded-xl border text-left transition sm:rounded-2xl ${
+                    active
+                      ? 'border-[#00e5ff] bg-[#00e5ff]/15 text-white shadow-[0_0_24px_-8px_rgba(0,229,255,0.72)]'
+                      : 'border-white/10 bg-[#070712] text-white/70 opacity-85 hover:border-white/25 hover:text-white hover:opacity-100'
+                  }`}
+                >
+                  <div className="relative w-full overflow-hidden">
+                    <AvatarGlyph id={av.id} fluid frame="bleed" className="w-full" />
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00e5ff] shadow-[0_0_8px_#00e5ff]"
+                      />
+                    )}
+                  </div>
+                  <div className="flex w-full items-center justify-center border-t border-white/10 bg-[#05050d]/95 px-1 py-1.5 sm:justify-between sm:px-2 sm:py-2">
+                    <span className="truncate text-[11px] font-bold tracking-tight sm:text-xs">
+                      {av.name}
+                    </span>
+                    <span className="font-mono-tech hidden text-[9px] font-bold text-[#00e5ff] sm:inline">
+                      {av.rating}
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
 
