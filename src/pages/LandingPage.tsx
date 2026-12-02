@@ -146,10 +146,10 @@ export function LandingPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-3 pt-4 pb-12 sm:space-y-8 sm:px-6 sm:pt-6">
       {/* 1. Full-Bleed Arena Skyline Launchpad Banner */}
       <section className="fv-hud-panel relative overflow-hidden rounded-3xl">
-        <div className="relative h-44 w-full overflow-hidden border-b border-white/10 sm:h-60">
+        <div className="relative flex min-h-[12rem] w-full flex-col justify-between gap-6 overflow-hidden border-b border-white/10 p-4 sm:min-h-[15rem] sm:p-6">
           <ArenaHorizonArt />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#060612] via-[#060612]/40 to-transparent" />
-          <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 sm:top-5 sm:left-6 sm:right-6">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060612] via-[#060612]/40 to-transparent" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00e5ff]/40 bg-[#05050d]/85 px-3 py-1 font-mono-tech text-[10px] font-bold tracking-[0.16em] text-[#00e5ff]">
               <span className="h-2 w-2 rounded-full bg-[#2ee59d] shadow-[0_0_8px_#2ee59d]" />
               EDUXMEDIA CHAMPIONSHIP · INDIA UG
@@ -159,7 +159,7 @@ export function LandingPage() {
             </span>
           </div>
 
-          <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
+          <div className="relative z-10">
             <p className="font-mono-tech text-[11px] font-semibold tracking-[0.2em] text-[#00e5ff]">
               THE FUTURE IS YOURS TO DESIGN.
             </p>
