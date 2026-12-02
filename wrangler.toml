@@ -3,6 +3,7 @@ name = "futureverse-2027"
 main = "worker/index.ts"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
 
 [assets]
 directory = "./dist/client"
@@ -16,5 +17,5 @@ BRAND_OWNER = "EduxMedia"
 [[d1_databases]]
 binding = "DB"
 database_name = "futureverse-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "caff2405-b1e2-4dec-867a-b109ca02a8f6"
 migrations_dir = "drizzle/migrations"
