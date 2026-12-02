@@ -1,57 +1,96 @@
 export function AvatarGlyph({ id, size = 48 }: { id: string; size?: number }) {
-  const palettes: Record<string, { from: string; to: string; accent: string }> = {
-    nova: { from: '#7C3AED', to: '#2563EB', accent: '#38BDF8' },
-    bolt: { from: '#6D28D9', to: '#EC4899', accent: '#F472B6' },
-    lumen: { from: '#4F46E5', to: '#06B6D4', accent: '#67E8F9' },
-    atlas: { from: '#3B82F6', to: '#1D4ED8', accent: '#C084FC' },
-    vertex: { from: '#9333EA', to: '#6366F1', accent: '#E879F9' },
+  const palettes: Record<
+    string,
+    { from: string; to: string; accent: string; badge: string }
+  > = {
+    nova: { from: '#7C3AED', to: '#2563EB', accent: '#32D2FF', badge: 'AI' },
+    bolt: { from: '#9333EA', to: '#EC4899', accent: '#F472B6', badge: 'VC' },
+    lumen: { from: '#4F46E5', to: '#06B6D4', accent: '#67E8F9', badge: 'IM' },
+    atlas: { from: '#2563EB', to: '#4338CA', accent: '#C084FC', badge: 'DT' },
+    vertex: { from: '#A855F7', to: '#6366F1', accent: '#E879F9', badge: 'PX' },
   };
-  const pal = palettes[id.toLowerCase()] ?? palettes.nova;
+  const key = id.toLowerCase();
+  const pal = palettes[key] ?? palettes.nova;
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 72 72"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
     >
       <defs>
-        <linearGradient id={`av-${id}`} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`av-${key}`} x1="8" y1="8" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={pal.from} />
           <stop offset="100%" stopColor={pal.to} />
         </linearGradient>
       </defs>
-      <circle cx="32" cy="32" r="29" fill={`url(#av-${id})`} fillOpacity="0.24" stroke={pal.accent} strokeWidth="1.6" />
-      <circle cx="32" cy="25" r="9.5" stroke="#F8FAFC" strokeWidth="1.8" />
-      <path
-        d="M16 48.5C18.8 40.5 24.8 36.5 32 36.5C39.2 36.5 45.2 40.5 48 48.5"
+      {/* Outer cyber hex-ring */}
+      <circle
+        cx="36"
+        cy="36"
+        r="32"
+        fill={`url(#av-${key})`}
+        fillOpacity="0.22"
         stroke={pal.accent}
-        strokeWidth="2.2"
+        strokeWidth="1.6"
+      />
+      <circle
+        cx="36"
+        cy="36"
+        r="27"
+        stroke="white"
+        strokeOpacity="0.16"
+        strokeDasharray="4 4"
+        strokeWidth="1"
+      />
+      {/* Futuristic visor head */}
+      <path
+        d="M25 27C25 20.9 29.9 16 36 16C42.1 16 47 20.9 47 27V31C47 36.2 42.1 40.5 36 40.5C29.9 40.5 25 36.2 25 31V27Z"
+        fill="#0D0819"
+        stroke="#F8FAFC"
+        strokeWidth="1.8"
+      />
+      {/* Glowing cyber visor */}
+      <rect
+        x="27"
+        y="24"
+        width="18"
+        height="6.5"
+        rx="3.2"
+        fill={pal.accent}
+        fillOpacity="0.9"
+      />
+      {/* Armored shoulders */}
+      <path
+        d="M17 55C19.8 46.2 26.8 42.2 36 42.2C45.2 42.2 52.2 46.2 55 55"
+        stroke={pal.accent}
+        strokeWidth="2.4"
         strokeLinecap="round"
       />
-      <path d="M26 24.5H38" stroke={pal.accent} strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="36" cy="49" r="2.2" fill={pal.accent} />
     </svg>
   );
 }
 
 export function WorldIllustration({ id }: { id: string }) {
-  const accentMap: Record<string, string> = {
-    world_ai: '#3DC8FF',
-    world_climate: '#34D399',
-    world_fintech: '#C084FC',
-    world_bio: '#F472B6',
-    world_space: '#60A5FA',
+  const accentMap: Record<string, { primary: string; secondary: string }> = {
+    world_ai: { primary: '#32D2FF', secondary: '#9353FF' },
+    world_climate: { primary: '#2EE59D', secondary: '#32D2FF' },
+    world_fintech: { primary: '#C084FC', secondary: '#F472B6' },
+    world_bio: { primary: '#F472B6', secondary: '#9353FF' },
+    world_space: { primary: '#60A5FA', secondary: '#C084FC' },
   };
-  const color = accentMap[id] ?? '#9159F3';
+  const colors = accentMap[id] ?? accentMap.world_ai;
 
   return (
-    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="shrink-0">
-      <circle cx="24" cy="24" r="18" stroke={color} strokeWidth="1.6" strokeOpacity="0.8" />
-      <ellipse cx="24" cy="24" rx="18" ry="7.5" stroke={color} strokeWidth="1.2" strokeOpacity="0.55" />
-      <ellipse cx="24" cy="24" rx="8" ry="18" stroke={color} strokeWidth="1.2" strokeOpacity="0.55" />
-      <circle cx="36" cy="14" r="3" fill={color} />
+    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true" className="shrink-0">
+      <circle cx="24" cy="24" r="20" fill={colors.secondary} fillOpacity="0.14" stroke={colors.primary} strokeWidth="1.6" />
+      <ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(-18 24 24)" stroke={colors.primary} strokeWidth="1.3" strokeOpacity="0.85" />
+      <ellipse cx="24" cy="24" rx="7.5" ry="19" transform="rotate(18 24 24)" stroke={colors.secondary} strokeWidth="1.2" strokeOpacity="0.7" />
+      <circle cx="37" cy="13" r="3" fill={colors.primary} />
     </svg>
   );
 }

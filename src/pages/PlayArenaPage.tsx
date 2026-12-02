@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Clock, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldAlert, Sparkles, Zap } from 'lucide-react';
 import { LEVEL_META, type ClientQuestion } from '@shared/types';
 import { apiFetch, ApiError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -25,6 +25,48 @@ interface ArenaNextResponse {
   total?: number;
   remainingSeconds?: number;
   question?: ClientQuestion;
+}
+
+function CountdownRing({ seconds, total = 25 }: { seconds: number; total?: number }) {
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const pct = Math.max(0, Math.min(1, seconds / total));
+  const offset = circumference * (1 - pct);
+  const urgent = seconds <= 6;
+
+  return (
+    <div className="relative flex h-14 w-14 items-center justify-center">
+      <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90" aria-hidden="true">
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="4"
+        />
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke={urgent ? '#ff4f64' : '#32d2ff'}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 0.85s linear, stroke 0.25s ease' }}
+        />
+      </svg>
+      <span
+        className={`font-mono-tech absolute text-xs font-bold ${
+          urgent ? 'text-[#ff4f64]' : 'text-[#32d2ff]'
+        }`}
+      >
+        {seconds}s
+      </span>
+    </div>
+  );
 }
 
 export function PlayArenaPage() {
@@ -116,7 +158,6 @@ export function PlayArenaPage() {
     [arenaQuestion, loadArenaQuestion, submitting]
   );
 
-  // Countdown timer for Level 4
   useEffect(() => {
     if (currentLevel !== 4 || !arenaQuestion?.question || arenaQuestion.done || arenaFeedback) {
       return;
@@ -131,8 +172,8 @@ export function PlayArenaPage() {
 
   if (authLoading || !sessionData) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-[#a39cb8]">
-        Entering the Futureverse Arena...
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-[#aba3c6]">
+        Initializing Futureverse Arena...
       </div>
     );
   }
@@ -179,37 +220,38 @@ export function PlayArenaPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-      {/* Progress Header */}
-      <div className="mb-6">
+    <div className="mx-auto max-w-3xl px-4 pt-6 pb-28 sm:px-6 sm:py-10">
+      {/* Arena HUD Header */}
+      <div className="fv-card mb-6 rounded-3xl p-4 sm:p-5">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#c084fc]">
-            LEVEL 0{levelInfo.level} OF 05 · {levelInfo.tag}
+          <span className="font-mono-tech inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.16em] text-[#c084fc]">
+            <Zap className="h-3.5 w-3.5 text-[#32d2ff]" aria-hidden="true" />
+            STAGE 0{levelInfo.level}/05 · {levelInfo.tag}
           </span>
-          <span className="font-mono-tech font-semibold text-[#3dc8ff]">
-            {levelInfo.maxPoints} PTS MAX
+          <span className="font-mono-tech rounded-full border border-[#32d2ff]/35 bg-[#32d2ff]/10 px-2.5 py-0.5 font-bold text-[#32d2ff]">
+            +{levelInfo.maxPoints} PTS
           </span>
         </div>
 
-        <div className="mt-2.5 grid grid-cols-5 gap-2">
+        <div className="mt-3 grid grid-cols-5 gap-1.5">
           {LEVEL_META.map((m) => (
             <div
               key={m.level}
-              className={`h-2 rounded-full transition-all ${
+              className={`h-2 rounded-full transition-all duration-300 ${
                 m.level < currentLevel
-                  ? 'bg-[#3dc8ff]'
+                  ? 'bg-[#2ee59d]'
                   : m.level === currentLevel
-                    ? 'bg-gradient-to-r from-[#9159f3] to-[#3dc8ff]'
+                    ? 'bg-gradient-to-r from-[#9353ff] to-[#32d2ff]'
                     : 'bg-white/10'
               }`}
             />
           ))}
         </div>
 
-        <h1 className="font-display mt-4 text-2xl font-bold text-white sm:text-3xl">
+        <h1 className="font-display mt-3.5 text-2xl font-bold text-white sm:text-3xl">
           {levelInfo.title}
         </h1>
-        <p className="mt-1 text-sm text-[#a39cb8]">{levelInfo.subtitle}</p>
+        <p className="mt-1 text-xs text-[#aba3c6] sm:text-sm">{levelInfo.subtitle}</p>
       </div>
 
       {error && (
@@ -222,175 +264,191 @@ export function PlayArenaPage() {
         </div>
       )}
 
-      {/* Level 4 Timed Knowledge Arena */}
-      {currentLevel === 4 && arenaQuestion?.question ? (
-        <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait">
+        {currentLevel === 4 && arenaQuestion?.question ? (
           <motion.div
             key={arenaQuestion.question.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="fv-card rounded-3xl p-6"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.25 }}
+            className="fv-card rounded-3xl p-5 sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <div className="font-mono-tech text-xs font-semibold text-[#c084fc]">
                   QUESTION {arenaQuestion.index} OF {arenaQuestion.total}
                 </div>
-                <div className="mt-0.5 text-xs text-[#a39cb8]">
+                <div className="mt-0.5 text-xs text-[#aba3c6]">
                   {arenaQuestion.question.scenarioContext}
                 </div>
               </div>
-              <div
-                className={`font-mono-tech inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold ${
-                  secondsLeft <= 6
-                    ? 'border-red-400/60 bg-red-500/15 text-red-300'
-                    : 'border-[#3dc8ff]/40 bg-[#3dc8ff]/10 text-[#3dc8ff]'
-                }`}
-              >
-                <Clock className="h-4 w-4" aria-hidden="true" />
-                {secondsLeft}s
-              </div>
+              <CountdownRing
+                seconds={secondsLeft}
+                total={arenaQuestion.question.timeLimitSeconds ?? 25}
+              />
             </div>
 
-            <h2 className="font-display mt-5 text-xl font-bold text-white">
+            <h2 className="font-display mt-5 text-lg font-bold text-white sm:text-xl">
               {arenaQuestion.question.prompt}
             </h2>
 
             {arenaFeedback ? (
-              <div className="mt-6 rounded-2xl border border-[#3dc8ff]/40 bg-[#3dc8ff]/10 p-5 text-center font-mono-tech text-sm font-semibold text-[#3dc8ff]">
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="mt-6 rounded-2xl border border-[#32d2ff]/45 bg-[#32d2ff]/15 p-5 text-center font-mono-tech text-sm font-bold text-[#32d2ff]"
+              >
                 {arenaFeedback}
-              </div>
+              </motion.div>
             ) : (
-              <div className="mt-5 space-y-3">
-                {arenaQuestion.question.options.map((opt) => (
-                  <button
+              <div className="mt-5 space-y-2.5">
+                {arenaQuestion.question.options.map((opt, idx) => (
+                  <motion.button
                     key={opt.id}
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     disabled={submitting}
                     onClick={() => handleArenaAnswer(opt.id)}
-                    className="flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/[0.03] px-4 py-4 text-left text-sm font-medium text-white transition hover:border-[#c084fc] hover:bg-[#9159f3]/15 disabled:opacity-50"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.035] px-4 py-4 text-left text-sm font-medium text-white transition hover:border-[#32d2ff] hover:bg-[#9353ff]/20 disabled:opacity-50"
                   >
-                    <span>{opt.label}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="font-mono-tech flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-xs font-bold text-[#c084fc]">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span>{opt.label}</span>
+                    </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             )}
           </motion.div>
-        </AnimatePresence>
-      ) : (
-        /* Levels 1, 2, 3, 5 */
-        <div className="space-y-6">
-          {levelQuestions.map((q) => (
-            <motion.div
-              key={q.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="fv-card rounded-3xl p-5 sm:p-6"
-            >
-              <h2 className="font-display text-lg font-bold text-white sm:text-xl">
-                {q.prompt}
-              </h2>
-              {q.scenarioContext && (
-                <p className="mt-1.5 text-sm text-[#a39cb8]">{q.scenarioContext}</p>
-              )}
+        ) : (
+          <motion.div
+            key={`level-${currentLevel}`}
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.28 }}
+            className="space-y-5"
+          >
+            {levelQuestions.map((q) => (
+              <div key={q.id} className="fv-card rounded-3xl p-4 sm:p-6">
+                <h2 className="font-display text-lg font-bold text-white sm:text-xl">
+                  {q.prompt}
+                </h2>
+                {q.scenarioContext && (
+                  <p className="mt-1 text-xs text-[#aba3c6] sm:text-sm">{q.scenarioContext}</p>
+                )}
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {q.options.map((opt) => {
-                  const selected = selections[q.id] === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        setSelections((prev) => ({
-                          ...prev,
-                          [q.id]: opt.id,
-                        }))
-                      }
-                      className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
-                        selected
-                          ? 'border-[#3dc8ff] bg-[#9159f3]/20 shadow-[0_0_24px_-8px_rgba(61,200,255,0.7)]'
-                          : 'border-white/10 bg-white/[0.025] hover:border-[#c084fc]/50 hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      {q.type === 'avatar' && q.orderIndex === 1 && (
-                        <AvatarGlyph id={opt.id} size={42} />
-                      )}
-                      {q.type === 'world' && q.orderIndex === 1 && (
-                        <WorldIllustration id={opt.id} />
-                      )}
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  {q.options.map((opt) => {
+                    const selected = selections[q.id] === opt.id;
+                    return (
+                      <motion.button
+                        key={opt.id}
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() =>
+                          setSelections((prev) => ({
+                            ...prev,
+                            [q.id]: opt.id,
+                          }))
+                        }
+                        className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition sm:p-4 ${
+                          selected
+                            ? 'border-[#32d2ff] bg-[#9353ff]/22 shadow-[0_0_24px_-8px_rgba(50,210,255,0.75)]'
+                            : 'border-white/10 bg-white/[0.03] hover:border-[#c084fc]/50 hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        {q.type === 'avatar' && q.orderIndex === 1 && (
+                          <AvatarGlyph id={opt.id} size={46} />
+                        )}
+                        {q.type === 'world' && q.orderIndex === 1 && (
+                          <WorldIllustration id={opt.id} />
+                        )}
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-white">{opt.label}</span>
-                          {selected && (
-                            <CheckCircle2
-                              className="h-4 w-4 shrink-0 text-[#3dc8ff]"
-                              aria-hidden="true"
-                            />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-bold text-white sm:text-base">
+                              {opt.label}
+                            </span>
+                            {selected && (
+                              <CheckCircle2
+                                className="h-4 w-4 shrink-0 text-[#32d2ff]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          {opt.tag && (
+                            <div className="mt-0.5 font-mono-tech text-[10px] font-semibold tracking-wider text-[#c084fc]">
+                              {opt.tag}
+                            </div>
+                          )}
+                          {opt.description && (
+                            <p className="mt-1 text-xs leading-relaxed text-[#aba3c6]">
+                              {opt.description}
+                            </p>
                           )}
                         </div>
-                        {opt.tag && (
-                          <div className="mt-0.5 font-mono-tech text-[10px] font-semibold tracking-wider text-[#c084fc]">
-                            {opt.tag}
-                          </div>
-                        )}
-                        {opt.description && (
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#a39cb8]">
-                            {opt.description}
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {currentLevel === 5 && q.orderIndex === 2 && (
-                <div className="mt-5 border-t border-white/10 pt-4">
-                  <label htmlFor="mission-note" className="block text-xs font-medium text-white/85">
-                    Your 2030 Mission Statement (Optional 1-sentence commitment)
-                  </label>
-                  <textarea
-                    id="mission-note"
-                    rows={2}
-                    maxLength={280}
-                    value={missionStatement}
-                    onChange={(e) => setMissionStatement(e.target.value)}
-                    placeholder="By 2030, I want to design..."
-                    className="fv-input mt-1.5 text-sm"
-                  />
+                      </motion.button>
+                    );
+                  })}
                 </div>
-              )}
-            </motion.div>
-          ))}
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={!allLevelAnswered || submitting}
-              onClick={submitBatchLevel}
-              className="fv-cta inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                {currentLevel === 5 && q.orderIndex === 2 && (
+                  <div className="mt-5 border-t border-white/10 pt-4">
+                    <label htmlFor="mission-note" className="block text-xs font-medium text-white/85">
+                      Your 2030 Mission Statement (Optional 1-sentence commitment)
+                    </label>
+                    <textarea
+                      id="mission-note"
+                      rows={2}
+                      maxLength={280}
+                      value={missionStatement}
+                      onChange={(e) => setMissionStatement(e.target.value)}
+                      placeholder="By 2030, I want to design..."
+                      className="fv-input mt-1.5 text-sm"
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Sticky thumb-friendly mobile action bar */}
+            <div
+              className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#090514]/92 px-4 py-3 backdrop-blur-xl sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+              style={{
+                paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
+              }}
             >
-              {submitting ? (
-                'Calculating on server...'
-              ) : currentLevel === 5 ? (
-                <>
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  Submit Final Mission &amp; Reveal Score
-                </>
-              ) : (
-                <>
-                  Lock Level {currentLevel} &amp; Continue
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="mx-auto flex max-w-3xl justify-end">
+                <button
+                  type="button"
+                  disabled={!allLevelAnswered || submitting}
+                  onClick={submitBatchLevel}
+                  className="fv-cta inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                >
+                  {submitting ? (
+                    'Scoring on server...'
+                  ) : currentLevel === 5 ? (
+                    <>
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      Submit Mission &amp; Reveal Score
+                    </>
+                  ) : (
+                    <>
+                      Lock Level {currentLevel} &amp; Continue
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

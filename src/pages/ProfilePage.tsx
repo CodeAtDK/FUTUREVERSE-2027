@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Award, CheckCircle2, GraduationCap, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
 import { LEVEL_META, type FutureProfileData, type InterestScope, type ScoreSummary } from '@shared/types';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -91,7 +92,7 @@ export function ProfilePage() {
 
   if (authLoading || !data) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[#a39cb8]">
+      <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[#aba3c6]">
         Loading your Future Profile...
       </div>
     );
@@ -104,7 +105,7 @@ export function ProfilePage() {
           <h1 className="font-display text-2xl font-bold text-white">
             Your Future Profile is locked
           </h1>
-          <p className="mt-2 text-sm text-[#a39cb8]">
+          <p className="mt-2 text-sm text-[#aba3c6]">
             Complete all five levels in the Arena to unlock your score, archetype profile, and
             digital certificate.
           </p>
@@ -166,25 +167,35 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-6 sm:py-12">
       {/* Final Score + Archetype Hero */}
-      <div className="fv-card rounded-3xl p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="fv-card rounded-3xl p-5 sm:p-8"
+      >
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#c084fc]/35 bg-[#9159f3]/15 px-3 py-1 font-mono-tech text-xs font-semibold text-[#c084fc]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#c084fc]/35 bg-[#9353ff]/15 px-3 py-1 font-mono-tech text-xs font-semibold text-[#c084fc]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               FUTURE PROFILE · {data.profile.archetypeCode}
             </div>
-            <h1 className="font-display mt-3 text-3xl font-bold text-white sm:text-4xl">
+            <h1 className="font-display mt-3 text-2xl font-bold text-white sm:text-4xl">
               {data.profile.archetypeTitle}
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#a39cb8]">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#aba3c6]">
               {data.profile.summary}
             </p>
           </div>
 
-          <div className="shrink-0 rounded-3xl border border-[#3dc8ff]/35 bg-[#0c0818] px-6 py-5 text-center">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3dc8ff]">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }}
+            className="shrink-0 rounded-3xl border border-[#32d2ff]/40 bg-[#080412]/90 px-6 py-5 text-center shadow-[0_0_32px_-12px_rgba(50,210,255,0.65)]"
+          >
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#32d2ff]">
               FINAL SCORE
             </div>
             <div className="font-mono-tech mt-1 text-4xl font-bold text-white">
@@ -194,17 +205,17 @@ export function ProfilePage() {
             <div className="mt-1 font-mono-tech text-xs text-[#c084fc]">
               National Rank: {data.individualRank ? `#${data.individualRank}` : '-'}
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* 5-Level Score Breakdown */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
           {LEVEL_META.map((lvl, idx) => (
             <div
               key={lvl.level}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5"
+              className="rounded-2xl border border-white/10 bg-black/30 p-3.5"
             >
-              <div className="font-mono-tech text-[10px] font-semibold text-[#a39cb8]">
+              <div className="font-mono-tech text-[10px] font-semibold text-[#aba3c6]">
                 L0{lvl.level} {lvl.tag}
               </div>
               <div className="font-mono-tech mt-1 text-lg font-bold text-white">
@@ -215,22 +226,25 @@ export function ProfilePage() {
           ))}
         </div>
 
-        {/* Trait Radar Bars + Tracks */}
+        {/* Trait Capability Bars + Tracks */}
         <div className="mt-6 grid gap-6 border-t border-white/10 pt-6 md:grid-cols-2">
           <div className="space-y-3">
             <h2 className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-white/80">
               Capability Signal
             </h2>
-            {Object.entries(data.profile.traits).map(([trait, val]) => (
+            {Object.entries(data.profile.traits).map(([trait, val], idx) => (
               <div key={trait}>
                 <div className="flex justify-between text-xs capitalize">
                   <span className="text-white/85">{trait}</span>
-                  <span className="font-mono-tech text-[#3dc8ff]">{val}%</span>
+                  <span className="font-mono-tech text-[#32d2ff]">{val}%</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#9159f3] to-[#3dc8ff]"
-                    style={{ width: `${val}%` }}
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: val / 100 }}
+                    transition={{ duration: 0.65, delay: 0.08 * idx, ease: 'easeOut' }}
+                    style={{ transformOrigin: 'left' }}
+                    className="h-full w-full rounded-full bg-gradient-to-r from-[#9353ff] to-[#32d2ff]"
                   />
                 </div>
               </div>
@@ -245,25 +259,25 @@ export function ProfilePage() {
               {data.profile.recommendedTracks.map((track) => (
                 <li
                   key={track}
-                  className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white/90"
+                  className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-sm text-white/90"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3dc8ff]" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#32d2ff]" aria-hidden="true" />
                   {track}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <Link
                 to="/certificate"
-                className="fv-cta inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+                className="fv-cta inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white"
               >
                 <Award className="h-4 w-4" aria-hidden="true" />
                 View Digital Certificate
               </Link>
               <Link
                 to="/leaderboard/individual"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-white hover:bg-white/[0.08]"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.08]"
               >
                 <Trophy className="h-4 w-4 text-[#c084fc]" aria-hidden="true" />
                 Live Leaderboard
@@ -271,12 +285,12 @@ export function ProfilePage() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Optional Consent-First Education Opportunity Matching */}
-      <div className="fv-card rounded-3xl p-6 sm:p-8">
+      <div className="fv-card rounded-3xl p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#3dc8ff]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#32d2ff]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
             Optional Education Opportunity Matching
           </div>
@@ -289,7 +303,7 @@ export function ProfilePage() {
         <h2 className="font-display mt-3 text-xl font-bold text-white sm:text-2xl">
           Want curated university &amp; scholarship pathways?
         </h2>
-        <p className="mt-1.5 text-sm text-[#a39cb8]">
+        <p className="mt-1.5 text-sm text-[#aba3c6]">
           Off by default. Choose whether you want to explore Indian universities, international
           universities, both, or no follow-up at all.
         </p>
@@ -329,11 +343,11 @@ export function ProfilePage() {
         )}
 
         <form onSubmit={handleSaveConsent} className="mt-5 space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {(
               [
                 { id: 'india', title: 'Indian universities', sub: 'Programmes inside India' },
-                { id: 'international', title: 'International universities', sub: 'Study-abroad pathways' },
+                { id: 'international', title: 'International', sub: 'Study-abroad pathways' },
                 { id: 'both', title: 'Both', sub: 'India + International' },
                 { id: 'none', title: 'No follow-up', sub: 'Share nothing' },
               ] as const
@@ -342,25 +356,25 @@ export function ProfilePage() {
                 key={opt.id}
                 type="button"
                 onClick={() => setScope(opt.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`rounded-2xl border p-3.5 text-left transition sm:p-4 ${
                   scope === opt.id
-                    ? 'border-[#3dc8ff] bg-[#9159f3]/20'
+                    ? 'border-[#32d2ff] bg-[#9353ff]/20'
                     : 'border-white/10 bg-white/[0.025] hover:border-white/25'
                 }`}
               >
                 <div className="text-sm font-semibold text-white">{opt.title}</div>
-                <div className="mt-1 text-xs text-[#a39cb8]">{opt.sub}</div>
+                <div className="mt-1 text-xs text-[#aba3c6]">{opt.sub}</div>
               </button>
             ))}
           </div>
 
           {scope !== 'none' && (
-            <div className="space-y-5 rounded-2xl border border-[#9159f3]/30 bg-black/25 p-5">
+            <div className="space-y-5 rounded-2xl border border-[#9353ff]/30 bg-black/30 p-4 sm:p-5">
               <div>
                 <h3 className="text-sm font-semibold text-white">
                   1. Disclosed Receiving Partner(s) &amp; Intended Contact Method
                 </h3>
-                <p className="mt-1 text-xs text-[#a39cb8]">
+                <p className="mt-1 text-xs text-[#aba3c6]">
                   Review who would receive your data and exactly how they will contact you:
                 </p>
                 <div className="mt-3 space-y-2.5">
@@ -379,14 +393,14 @@ export function ProfilePage() {
                               e.target.checked ? [...prev, p.id] : prev.filter((x) => x !== p.id)
                             )
                           }
-                          className="mt-1 h-4 w-4 accent-[#9159f3]"
+                          className="mt-1 h-4 w-4 accent-[#9353ff]"
                         />
                         <div className="text-xs">
                           <div className="text-sm font-semibold text-white">{p.name}</div>
-                          <div className="mt-1 text-[#3dc8ff]">
+                          <div className="mt-1 text-[#32d2ff]">
                             Contact method: {p.intendedContactMethod}
                           </div>
-                          <div className="mt-1 text-[#a39cb8]">{p.privacySummary}</div>
+                          <div className="mt-1 text-[#aba3c6]">{p.privacySummary}</div>
                         </div>
                       </label>
                     );
@@ -395,9 +409,7 @@ export function ProfilePage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-white">
-                  2. Permitted Data Fields
-                </h3>
+                <h3 className="text-sm font-semibold text-white">2. Permitted Data Fields</h3>
                 <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
                   {FIELD_OPTIONS.map((f) => (
                     <label
@@ -412,7 +424,7 @@ export function ProfilePage() {
                             e.target.checked ? [...prev, f.id] : prev.filter((x) => x !== f.id)
                           )
                         }
-                        className="h-4 w-4 accent-[#9159f3]"
+                        className="h-4 w-4 accent-[#9353ff]"
                       />
                       {f.label}
                     </label>
@@ -420,12 +432,12 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#3dc8ff]/30 bg-[#3dc8ff]/10 p-3.5 text-xs text-white/90">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#32d2ff]/30 bg-[#32d2ff]/10 p-3.5 text-xs text-white/90">
                 <input
                   type="checkbox"
                   checked={explicitChecked}
                   onChange={(e) => setExplicitChecked(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#3dc8ff]"
+                  className="mt-0.5 h-4 w-4 accent-[#32d2ff]"
                 />
                 <span>
                   I give explicit permission for EduxMedia to record this consent with timestamp
@@ -439,7 +451,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={saving || (scope !== 'none' && !explicitChecked)}
-            className="fv-cta rounded-full px-6 py-3 text-sm font-semibold text-white disabled:opacity-45"
+            className="fv-cta w-full rounded-full px-6 py-3.5 text-sm font-bold text-white disabled:opacity-45 sm:w-auto"
           >
             {saving
               ? 'Saving...'

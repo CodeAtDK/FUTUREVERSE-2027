@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
   CheckCircle2,
   ChevronDown,
+  Flame,
+  Gamepad2,
   Lock,
   ShieldCheck,
   Sparkles,
-  Timer,
   Trophy,
   Users,
+  Zap,
 } from 'lucide-react';
 import { LEVEL_META } from '@shared/types';
 import { apiFetch } from '@/lib/api';
@@ -69,17 +71,58 @@ const FAQS = [
   },
 ];
 
-const AVATAR_PREVIEW = [
-  { id: 'nova', name: 'Nova' },
-  { id: 'bolt', name: 'Bolt' },
-  { id: 'lumen', name: 'Lumen' },
-  { id: 'atlas', name: 'Atlas' },
-  { id: 'vertex', name: 'Vertex' },
+const AVATAR_DECK = [
+  {
+    id: 'nova',
+    name: 'Nova',
+    role: 'AI & Systems Architect',
+    power: 94,
+    speed: 88,
+    vision: 92,
+    perk: 'Scales intelligent public systems',
+  },
+  {
+    id: 'bolt',
+    name: 'Bolt',
+    role: 'Venture Catalyst',
+    power: 90,
+    speed: 96,
+    vision: 86,
+    perk: 'Ships prototypes in days',
+  },
+  {
+    id: 'lumen',
+    name: 'Lumen',
+    role: 'Impact Strategist',
+    power: 88,
+    speed: 84,
+    vision: 97,
+    perk: 'Designs climate & civic breakthroughs',
+  },
+  {
+    id: 'atlas',
+    name: 'Atlas',
+    role: 'Deep-Tech Pioneer',
+    power: 95,
+    speed: 82,
+    vision: 94,
+    perk: 'Engineers space, energy & hardware',
+  },
+  {
+    id: 'vertex',
+    name: 'Vertex',
+    role: 'Creative Polymath',
+    power: 89,
+    speed: 91,
+    vision: 95,
+    perk: 'Fuses code, design & storytelling',
+  },
 ];
 
 export function LandingPage() {
   const [board, setBoard] = useState<LeaderboardPreviewResponse | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [activeAvatarIdx, setActiveAvatarIdx] = useState(0);
 
   useEffect(() => {
     apiFetch<LeaderboardPreviewResponse>('/api/leaderboards', {}, 1)
@@ -87,211 +130,228 @@ export function LandingPage() {
       .catch(() => {});
   }, []);
 
+  const currentAvatar = AVATAR_DECK[activeAvatarIdx];
+
   return (
     <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-white/5 pt-12 pb-16 sm:pt-16 sm:pb-24">
-        <div className="fv-grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+      {/* Hero Arena */}
+      <section className="relative overflow-hidden border-b border-white/5 pt-7 pb-12 sm:pt-14 sm:pb-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             className="lg:col-span-7"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#9159f3]/35 bg-[#9159f3]/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-[#c084fc]">
-              <Sparkles className="h-3.5 w-3.5 text-[#3dc8ff]" aria-hidden="true" />
-              INDEPENDENT STUDENT CHAMPIONSHIP · EDUXMEDIA
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#32d2ff]/35 bg-[#120a24]/80 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-[#32d2ff]">
+              <span className="h-2 w-2 rounded-full bg-[#2ee59d] shadow-[0_0_8px_#2ee59d]" />
+              SEASON 2027 · EDUXMEDIA INDIA
             </div>
 
-            <h1 className="font-display mt-5 text-[40px] font-bold leading-[0.98] text-white sm:text-[60px] lg:text-[68px]">
+            <h1 className="font-display fv-hero-title mt-4 font-bold text-white">
               THE FUTURE IS YOURS TO{' '}
-              <span className="bg-gradient-to-r from-[#c084fc] via-[#9159f3] to-[#3dc8ff] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#c084fc] via-[#9353ff] to-[#32d2ff] bg-clip-text text-transparent">
                 DESIGN.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a39cb8] sm:text-lg">
-              Five levels. One hundred points. An online inter-college competition for
-              undergraduate students in India — build an avatar, make life-sized decisions,
-              survive the Knowledge Arena and launch your 2030 mission. Played entirely in your
-              browser, on any phone.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#aba3c6] sm:text-lg">
+              5 levels. 100 points. India’s mobile-first inter-college digital championship for
+              undergraduates — build your cyber avatar, survive the timed Knowledge Arena, and
+              launch your 2030 mission right from your phone.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/register"
-                className="fv-cta inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white"
+                className="fv-cta inline-flex w-full items-center justify-center gap-2.5 rounded-full px-7 py-4 text-sm font-bold tracking-wide text-white sm:w-auto"
               >
+                <Gamepad2 className="h-4 w-4" aria-hidden="true" />
                 Enter the Futureverse
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
                 href="#levels"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-medium text-white/85 transition hover:bg-white/[0.08]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white/90 transition hover:bg-white/[0.09] sm:w-auto"
               >
-                See the five levels
+                <Zap className="h-4 w-4 text-[#c084fc]" aria-hidden="true" />
+                See 5 Levels
               </a>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {/* Compact Gaming Telemetry Bar */}
+            <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
               {[
                 { num: '05', label: 'LEVELS' },
-                { num: '100', label: 'MAX SCORE' },
-                { num: '02', label: 'LEADERBOARDS' },
-                { num: 'Free', label: 'ENTRY FEE' },
+                { num: '100', label: 'MAX PTS' },
+                { num: '02', label: 'BOARDS' },
+                { num: '₹0', label: 'ENTRY' },
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-3"
+                  className="fv-card rounded-2xl px-2.5 py-2.5 text-center sm:px-4 sm:py-3 sm:text-left"
                 >
-                  <div className="font-mono-tech text-xl font-bold text-white">{stat.num}</div>
-                  <div className="mt-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#a39cb8]">
+                  <div className="font-mono-tech text-base font-bold text-white sm:text-xl">
+                    {stat.num}
+                  </div>
+                  <div className="mt-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#aba3c6] sm:text-[10px]">
                     {stat.label}
                   </div>
                 </div>
               ))}
             </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/60">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#3dc8ff]" aria-hidden="true" />
-                Consent-first data handling
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Award className="h-3.5 w-3.5 text-[#c084fc]" aria-hidden="true" />
-                Digital certificate for every finisher
-              </span>
-            </div>
           </motion.div>
 
-          {/* Hero Right: Level Ladder Card */}
+          {/* Hero Right: Interactive Holographic Avatar + Level Ladder Deck */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.1 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
             className="relative lg:col-span-5"
           >
-            <div
-              className="animate-aurora pointer-events-none absolute -inset-6 rounded-full bg-[#9159f3]/25 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="fv-card relative rounded-[28px] p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c084fc]">
-                    Season 2027
-                  </div>
-                  <div className="font-display text-lg font-semibold text-white">
-                    Level ladder
-                  </div>
+            <div className="fv-card overflow-hidden rounded-[28px] p-5 sm:p-6">
+              {/* Interactive Avatar Switcher */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <Flame className="h-4 w-4 text-[#32d2ff]" aria-hidden="true" />
+                  <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c084fc]">
+                    AVATAR DECK · TAP TO PREVIEW
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono-tech text-[11px] font-semibold text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="font-mono-tech rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
                   LIVE
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 rounded-2xl border border-white/10 bg-[#080412]/80 p-4">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentAvatar.id}
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.22 }}
+                    className="flex items-center gap-4"
+                  >
+                    <div className="animate-float-slow shrink-0">
+                      <AvatarGlyph id={currentAvatar.id} size={64} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-lg font-bold text-white">
+                          {currentAvatar.name}
+                        </span>
+                        <span className="font-mono-tech rounded-full bg-[#9353ff]/25 px-2.5 py-0.5 text-[10px] font-semibold text-[#c084fc]">
+                          L01 · +10 PTS
+                        </span>
+                      </div>
+                      <div className="text-xs font-medium text-[#32d2ff]">{currentAvatar.role}</div>
+                      <p className="mt-1 text-xs text-[#aba3c6]">{currentAvatar.perk}</p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="mt-3.5 grid grid-cols-5 gap-1.5">
+                  {AVATAR_DECK.map((av, idx) => (
+                    <button
+                      key={av.id}
+                      type="button"
+                      onClick={() => setActiveAvatarIdx(idx)}
+                      className={`flex flex-col items-center rounded-xl border py-1.5 text-[10px] font-semibold transition ${
+                        idx === activeAvatarIdx
+                          ? 'border-[#32d2ff] bg-[#9353ff]/25 text-white'
+                          : 'border-white/10 bg-white/[0.02] text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <AvatarGlyph id={av.id} size={26} />
+                      <span className="mt-1">{av.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Compact 5-Level Ladder */}
+              <div className="mt-4 space-y-2">
                 {LEVEL_META.map((lvl) => (
                   <div
                     key={lvl.level}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono-tech flex h-7 w-7 items-center justify-center rounded-lg bg-[#9159f3]/20 text-xs font-bold text-[#c084fc]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono-tech flex h-6 w-6 items-center justify-center rounded-lg bg-[#9353ff]/25 text-[11px] font-bold text-[#c084fc]">
                         {lvl.level}
                       </span>
                       <div>
-                        <div className="text-sm font-semibold text-white">{lvl.title}</div>
-                        <div className="text-[10px] font-semibold tracking-[0.16em] text-[#a39cb8]">
-                          {lvl.tag}
+                        <div className="text-xs font-semibold text-white sm:text-sm">
+                          {lvl.title}
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono-tech rounded-full border border-[#3dc8ff]/30 bg-[#3dc8ff]/10 px-2.5 py-0.5 text-xs font-semibold text-[#3dc8ff]">
+                    <span className="font-mono-tech rounded-full border border-[#32d2ff]/30 bg-[#32d2ff]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#32d2ff]">
                       +{lvl.maxPoints}
                     </span>
                   </div>
                 ))}
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a39cb8]">
-                  TOTAL POSSIBLE
-                </span>
-                <span className="font-mono-tech text-lg font-bold text-white">100/100</span>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-3.5 py-2.5">
-                <div className="flex -space-x-2">
-                  {AVATAR_PREVIEW.map((av) => (
-                    <div
-                      key={av.id}
-                      title={av.name}
-                      className="rounded-full bg-[#120b24] ring-2 ring-[#0b0714]"
-                    >
-                      <AvatarGlyph id={av.id} size={28} />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-xs text-[#c084fc]">5 avatars + 1 edge to unlock</span>
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* The Championship (#levels) */}
-      <section id="levels" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-            The championship
-          </p>
-          <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-            Five levels. Each one tests a different kind of intelligence.
-          </h2>
-          <p className="mt-3 text-base text-[#a39cb8]">
-            Every level is scored on the server the moment you submit. Points are earned for
-            judgement, knowledge and vision — never for speed alone.
-          </p>
+      {/* The 5 Levels — Swipeable Deck on Mobile, Bento Grid on Desktop */}
+      <section id="levels" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[#32d2ff]">
+              The 5-Stage Arena
+            </p>
+            <h2 className="font-display mt-1.5 text-2xl font-bold text-white sm:text-4xl">
+              Five levels. 100 points. Swipe to explore.
+            </h2>
+          </div>
+          <span className="text-xs text-[#aba3c6] md:hidden">Swipe cards →</span>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="fv-snap-row mt-6 md:grid-cols-3 md:gap-4">
           {LEVEL_META.map((lvl, idx) => (
-            <div
+            <motion.div
               key={lvl.level}
-              className={`fv-card fv-card-hover rounded-3xl p-6 ${
-                idx === 0 ? 'lg:col-span-2' : ''
+              whileTap={{ scale: 0.98 }}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              className={`fv-card fv-card-hover fv-snap-item rounded-3xl p-5 sm:p-6 ${
+                idx === 0 ? 'md:col-span-2' : ''
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#c084fc]">
-                  LEVEL 0{lvl.level} · {lvl.tag}
+                <span className="font-mono-tech text-xs font-semibold tracking-[0.16em] text-[#c084fc]">
+                  L0{lvl.level} · {lvl.tag}
                 </span>
-                <span className="font-mono-tech rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs font-bold text-[#3dc8ff]">
-                  {lvl.maxPoints} pts
+                <span className="font-mono-tech rounded-full border border-[#32d2ff]/35 bg-[#32d2ff]/10 px-3 py-1 text-xs font-bold text-[#32d2ff]">
+                  {lvl.maxPoints} PTS
                 </span>
               </div>
               <h3 className="font-display mt-4 text-xl font-bold text-white">{lvl.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#a39cb8]">{lvl.subtitle}</p>
-            </div>
+              <p className="mt-2 text-sm leading-relaxed text-[#aba3c6]">{lvl.subtitle}</p>
+            </motion.div>
           ))}
         </div>
 
-        <div className="fv-card mt-5 flex flex-col items-start justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center">
+        <div className="fv-card mt-5 flex flex-col items-start justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6">
           <div>
-            <div className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#3dc8ff]">
-              THE FULL RUN · 100/100
+            <div className="font-mono-tech text-xs font-semibold tracking-[0.18em] text-[#32d2ff]">
+              FULL RUN REWARD · 100/100
             </div>
-            <p className="mt-1 text-sm text-white/85">
-              Complete all five levels to unlock your Future Profile, national ranking and
-              digital certificate.
+            <p className="mt-1 text-sm text-white/90">
+              Finish all 5 levels to unlock your Future Profile card, national rank, and QR
+              certificate.
             </p>
           </div>
           <Link
             to="/register"
-            className="fv-cta inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+            className="fv-cta inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white sm:w-auto"
           >
             Claim Player ID
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -300,122 +360,97 @@ export function LandingPage() {
       </section>
 
       {/* How it works (#how) */}
-      <section id="how" className="border-y border-white/5 bg-white/[0.015] py-16 sm:py-20">
+      <section id="how" className="border-y border-white/5 bg-white/[0.015] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-              How the championship works
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-              From registration to certificate in one sitting.
-            </h2>
-          </div>
+          <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
+            How it plays
+          </p>
+          <h2 className="font-display mt-1.5 text-2xl font-bold text-white sm:text-4xl">
+            One sitting on your phone. Instant server scoring.
+          </h2>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="fv-snap-row mt-6 md:grid-cols-4 md:gap-4">
             {[
               {
                 num: '01',
-                title: 'Register & claim your Player ID',
-                body: 'Sign up with your email, pick your college, and receive a unique FUTUREVERSE Player ID.',
+                title: 'Claim Player ID',
+                body: 'Pick your college and mint a unique FV27 Player ID in 30 seconds.',
               },
               {
                 num: '02',
-                title: 'Play the five levels',
-                body: 'Avatar, world, life decisions, the timed Knowledge Arena, and your 2030 mission. Autosaved as you go.',
+                title: 'Play 5 Levels',
+                body: 'Avatar, world, 5 crossroads, timed Knowledge Arena, and 2030 Mission.',
               },
               {
                 num: '03',
-                title: 'Get scored instantly',
-                body: 'Answers are scored on the server. Your Future Profile unlocks the moment level five closes.',
+                title: 'Unlock Profile',
+                body: 'Server calculates your 100-point score and archetype the second Level 5 ends.',
               },
               {
                 num: '04',
-                title: 'Rank, certify, and choose',
-                body: 'See where you stand nationally and for your college, download your certificate, and opt in to opportunities.',
+                title: 'Rank & Certify',
+                body: 'Climb Individual & College boards and download your QR-verified certificate.',
               },
             ].map((step) => (
-              <div key={step.num} className="fv-card rounded-3xl p-5">
-                <span className="font-mono-tech text-xs font-bold tracking-[0.2em] text-[#3dc8ff]">
-                  {step.num}
+              <div key={step.num} className="fv-card fv-snap-item rounded-3xl p-5">
+                <span className="font-mono-tech text-xs font-bold tracking-[0.2em] text-[#32d2ff]">
+                  STEP {step.num}
                 </span>
-                <h3 className="font-display mt-3 text-lg font-semibold text-white">
+                <h3 className="font-display mt-2.5 text-lg font-bold text-white">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#a39cb8]">{step.body}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#aba3c6]">{step.body}</p>
               </div>
             ))}
-          </div>
-
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="fv-card rounded-3xl p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Users className="h-4 w-4 text-[#3dc8ff]" aria-hidden="true" />
-                Built for undergraduates
-              </div>
-              <p className="mt-2 text-sm text-[#a39cb8]">
-                Open to students currently enrolled in an undergraduate programme at a recognised
-                Indian college or university.
-              </p>
-            </div>
-            <div className="fv-card rounded-3xl p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Lock className="h-4 w-4 text-[#c084fc]" aria-hidden="true" />
-                Consent, not fine print
-              </div>
-              <p className="mt-2 text-sm text-[#a39cb8]">
-                Education opportunity matching is optional and always off by default. Nothing is
-                shared without your explicit permission.
-              </p>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Two Leaderboards (#rankings) */}
-      <section id="rankings" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <section id="rankings" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-              Two leaderboards
+            <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[#32d2ff]">
+              Two Leaderboards
             </p>
-            <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-              Your rank. Your college’s rank. Both matter.
+            <h2 className="font-display mt-1.5 text-2xl font-bold text-white sm:text-4xl">
+              Your rank. Your college’s rank.
             </h2>
           </div>
           <Link
             to="/leaderboard/individual"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-white hover:bg-white/[0.08]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/[0.08]"
           >
-            Open the live leaderboard
+            Open Live Board
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
-          <div className="fv-card rounded-3xl p-6">
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="fv-card rounded-3xl p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-white">
-                Individual leaderboard
+                Individual Leaderboard
               </h3>
               <Trophy className="h-5 w-5 text-[#c084fc]" aria-hidden="true" />
             </div>
-            <p className="mt-1.5 text-sm text-[#a39cb8]">
-              Ranked by total score across all five levels with nickname, college and score.
+            <p className="mt-1 text-xs text-[#aba3c6] sm:text-sm">
+              National ranking by total score across all 5 levels.
             </p>
             <div className="mt-4 space-y-2">
               {board && board.individual.length > 0 ? (
                 board.individual.slice(0, 4).map((row) => (
                   <div
                     key={row.rank}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm"
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-mono-tech text-xs font-bold text-[#3dc8ff]">
+                      <span className="font-mono-tech text-xs font-bold text-[#32d2ff]">
                         #{row.rank}
                       </span>
                       <div>
                         <div className="font-semibold text-white">{row.nickname}</div>
-                        <div className="text-xs text-[#a39cb8]">{row.collegeName}</div>
+                        <div className="text-xs text-[#aba3c6]">{row.collegeName}</div>
                       </div>
                     </div>
                     <span className="font-mono-tech font-bold text-[#c084fc]">
@@ -424,38 +459,35 @@ export function LandingPage() {
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-5 text-center text-sm text-[#a39cb8]">
-                  Live rankings populate automatically as Season 2027 finishers complete Level 5.
+                <div className="rounded-2xl border border-dashed border-white/15 bg-black/25 p-5 text-center text-sm text-[#aba3c6]">
+                  Live rankings appear the moment the first player completes Level 5.
                 </div>
               )}
             </div>
           </div>
 
-          <div className="fv-card rounded-3xl p-6">
+          <div className="fv-card rounded-3xl p-5 sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">
-                College leaderboard
-              </h3>
-              <Users className="h-5 w-5 text-[#3dc8ff]" aria-hidden="true" />
+              <h3 className="font-display text-lg font-bold text-white">College Leaderboard</h3>
+              <Users className="h-5 w-5 text-[#32d2ff]" aria-hidden="true" />
             </div>
-            <p className="mt-1.5 text-sm text-[#a39cb8]">
-              Qualifies at 10+ completed players. Ranked by average score of highest 20 eligible
-              players.
+            <p className="mt-1 text-xs text-[#aba3c6] sm:text-sm">
+              Unlocks at 10 finishers · Ranked by Top-20 average.
             </p>
             <div className="mt-4 space-y-2">
               {board && board.colleges.length > 0 ? (
                 board.colleges.slice(0, 4).map((row) => (
                   <div
                     key={row.rank}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm"
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-mono-tech text-xs font-bold text-[#3dc8ff]">
+                      <span className="font-mono-tech text-xs font-bold text-[#32d2ff]">
                         #{row.rank}
                       </span>
                       <div>
                         <div className="font-semibold text-white">{row.collegeName}</div>
-                        <div className="text-xs text-[#a39cb8]">
+                        <div className="text-xs text-[#aba3c6]">
                           {row.participantCount} participants
                         </div>
                       </div>
@@ -466,214 +498,135 @@ export function LandingPage() {
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-5 text-center text-sm text-[#a39cb8]">
-                  A college enters the official ranking table once 10 of its students finish all
-                  five levels.
+                <div className="rounded-2xl border border-dashed border-white/15 bg-black/25 p-5 text-center text-sm text-[#aba3c6]">
+                  Rally 10 classmates to unlock your college on the national leaderboard!
                 </div>
               )}
             </div>
           </div>
         </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          {[
-            {
-              title: '10 to qualify',
-              desc: 'A college enters the table at 10 completed players.',
-            },
-            {
-              title: 'Top 20 count',
-              desc: "Only the strongest 20 scores lift a college's average.",
-            },
-            {
-              title: 'Verified winners',
-              desc: 'Every prize is checked against eligibility before release.',
-            },
-          ].map((chip) => (
-            <div
-              key={chip.title}
-              className="rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3.5"
-            >
-              <div className="text-sm font-semibold text-white">{chip.title}</div>
-              <div className="mt-1 text-xs text-[#a39cb8]">{chip.desc}</div>
-            </div>
-          ))}
-        </div>
       </section>
 
-      {/* Recognition & Prizes (#prizes) */}
-      <section id="prizes" className="border-y border-white/5 bg-white/[0.015] py-16 sm:py-20">
+      {/* Prizes & Consent Privacy */}
+      <section id="prizes" className="border-y border-white/5 bg-white/[0.015] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-            Recognition
-          </p>
-          <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-            Play for the title. Leave with proof.
-          </h2>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: 'National champion',
-                body: 'The highest total score across India, verified against eligibility rules.',
-              },
-              {
-                title: 'Runner-up',
-                body: 'Second place nationally, with a verified score card and public recognition.',
-              },
-              {
-                title: 'Top 10 finalists',
-                body: 'The national top ten, featured on the Futureverse honour board.',
-              },
-              {
-                title: 'College champions',
-                body: 'The highest-ranked eligible college, plus its top scoring player.',
-              },
-            ].map((item) => (
-              <div key={item.title} className="fv-card rounded-3xl p-5">
-                <Trophy className="h-5 w-5 text-[#c084fc]" aria-hidden="true" />
-                <h3 className="font-display mt-3 text-lg font-semibold text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm text-[#a39cb8]">{item.body}</p>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="fv-card rounded-3xl p-6">
+              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#c084fc]">
+                <Award className="h-4 w-4" aria-hidden="true" />
+                PRIZES &amp; CERTIFICATES
               </div>
-            ))}
-          </div>
-
-          <div className="fv-card mt-6 rounded-3xl p-6">
-            <h3 className="font-display text-lg font-bold text-white">
-              Every finisher gets a digital certificate
-            </h3>
-            <p className="mt-2 text-sm text-[#a39cb8]">
-              Your certificate carries your name, Player ID, college, final score and national
-              rank — generated the moment you finish level five with a public QR verification
-              link. Prize eligibility never depends on marketing consent.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Education Opportunity Matching / Privacy (#privacy) */}
-      <section id="privacy" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-              Education opportunity matching
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-              Optional. Consent-first. Off by default.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#a39cb8] sm:text-base">
-              Finishing the championship unlocks your Future Profile. If you choose, you can ask
-              to be matched with education partners. You never have to — participation, ranking,
-              certificates and prizes never depend on choosing to be matched.
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              {[
-                { title: 'Indian universities', sub: 'Programmes inside India' },
-                { title: 'International universities', sub: 'Study-abroad pathways' },
-                { title: 'Both', sub: 'Consider everything' },
-                { title: 'No follow-up', sub: 'Nothing is shared' },
-              ].map((opt) => (
-                <div key={opt.title} className="fv-card rounded-2xl p-4">
-                  <div className="text-sm font-semibold text-white">{opt.title}</div>
-                  <div className="mt-1 text-xs text-[#a39cb8]">{opt.sub}</div>
-                </div>
-              ))}
+              <h2 className="font-display mt-2 text-2xl font-bold text-white">
+                Play for the title. Leave with proof.
+              </h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                {[
+                  'National Champion',
+                  'National Runner-Up',
+                  'Top 10 Finalists',
+                  'College Champion Shield',
+                ].map((tier) => (
+                  <div
+                    key={tier}
+                    className="rounded-2xl border border-white/10 bg-black/25 px-3.5 py-3 font-semibold text-white"
+                  >
+                    {tier}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-[#aba3c6] sm:text-sm">
+                Every finisher receives an instant QR-verified digital certificate. Prize
+                eligibility never depends on marketing consent.
+              </p>
             </div>
-          </div>
 
-          <div className="fv-card rounded-3xl p-6 lg:col-span-6">
-            <div className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[#3dc8ff]">
-              HOW A REFERRAL ACTUALLY WORKS
+            <div id="privacy" className="fv-card rounded-3xl p-6">
+              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#32d2ff]">
+                <Lock className="h-4 w-4" aria-hidden="true" />
+                CONSENT-FIRST EDUCATION MATCHING
+              </div>
+              <h2 className="font-display mt-2 text-2xl font-bold text-white">
+                Optional. Off by default.
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-xs text-white/85 sm:text-sm">
+                {[
+                  'See the exact partner university and contact method first.',
+                  'Tick only the data fields you want to share.',
+                  'Withdraw permission anytime with one tap.',
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-2.5">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#2ee59d]"
+                      aria-hidden="true"
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex items-center gap-2 text-xs text-[#aba3c6]">
+                <ShieldCheck className="h-4 w-4 text-[#c084fc]" aria-hidden="true" />
+                Zero data shared without explicit recorded consent.
+              </div>
             </div>
-            <ol className="mt-5 space-y-4">
-              {[
-                'You see the actual receiving partner and how they would contact you.',
-                'You tick exactly which details may be shared — name, college, score, contact.',
-                'We record your permission, timestamp, and partner identity before anything moves.',
-                'Change your mind any time; withdraw permission and the enquiry closes immediately.',
-              ].map((step, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-white/85">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#c084fc]"
-                    aria-hidden="true"
-                  />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 border-t border-white/10 pt-4 text-xs text-[#a39cb8]">
-              We never sell student data, and no partner receives a student’s information without
-              explicit recorded permission.
-            </p>
           </div>
         </div>
       </section>
 
       {/* FAQ (#faq) */}
-      <section id="faq" className="border-t border-white/5 bg-white/[0.015] py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
-            Questions
-          </p>
-          <h2 className="font-display mt-2 text-3xl font-bold text-white">
-            Frequently asked questions
-          </h2>
+      <section id="faq" className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <p className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[#c084fc]">
+          FAQ
+        </p>
+        <h2 className="font-display mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+          Quick answers before you enter
+        </h2>
 
-          <div className="mt-8 space-y-3">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={item.q} className="fv-card overflow-hidden rounded-2xl">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white sm:text-base"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#c084fc] transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-white/10 px-5 py-4 text-sm leading-relaxed text-[#a39cb8]">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        <div className="mt-6 space-y-2.5">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={item.q} className="fv-card overflow-hidden rounded-2xl">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white sm:text-base"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#c084fc] transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-white/10 px-5 py-3.5 text-sm leading-relaxed text-[#aba3c6]">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
-      <section className="relative overflow-hidden py-16 sm:py-20">
-        <div className="fv-grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <div className="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold tracking-[0.22em] text-[#3dc8ff]">
-            <Timer className="h-3.5 w-3.5" aria-hidden="true" />
-            SEASON 2027 IS OPEN
+      {/* Bottom CTA */}
+      <section className="border-t border-white/5 py-12 text-center sm:py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <div className="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold tracking-[0.2em] text-[#32d2ff]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            READY FOR 2027?
           </div>
-          <h2 className="font-display mt-3 text-3xl font-bold text-white sm:text-5xl">
-            The future is yours to design.
+          <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-5xl">
+            Claim your Player ID now.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-[#a39cb8] sm:text-base">
-            Claim your Player ID, play the five levels, and see where you stand against students
-            from every corner of India.
-          </p>
-          <div className="mt-7">
+          <div className="mt-6">
             <Link
               to="/register"
-              className="fv-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white"
+              className="fv-cta inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-bold text-white sm:w-auto"
             >
-              Claim your Player ID
+              Start Playing Free
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
