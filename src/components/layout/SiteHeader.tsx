@@ -5,10 +5,10 @@ import { FutureverseLogo } from '@/components/brand/FutureverseLogo';
 import { useAuth } from '@/context/AuthContext';
 
 const SECTION_LINKS = [
-  { label: 'The Game', hash: 'levels' },
-  { label: 'How it works', hash: 'how' },
-  { label: 'Rankings', hash: 'rankings' },
-  { label: 'Prizes', hash: 'prizes' },
+  { label: 'Avatars', hash: 'avatars' },
+  { label: 'Quest Map', hash: 'levels' },
+  { label: 'Campus Clash', hash: 'rankings' },
+  { label: 'Rewards', hash: 'prizes' },
   { label: 'FAQ', hash: 'faq' },
 ];
 
@@ -114,7 +114,7 @@ export function SiteHeader() {
                   to="/register"
                   className="fv-cta hidden items-center rounded-full px-5 py-2 text-sm font-semibold text-white sm:inline-flex"
                 >
-                  Enter now
+                  Join Arena
                 </Link>
               </>
             )}
@@ -219,7 +219,7 @@ export function SiteHeader() {
                   onClick={closeDrawer}
                   className="fv-cta flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white"
                 >
-                  Enter the Futureverse
+                  Join Arena Free
                 </Link>
                 <Link
                   to="/login"
