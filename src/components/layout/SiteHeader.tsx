@@ -66,20 +66,20 @@ export function SiteHeader() {
             <FutureverseLogo />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex lg:gap-2">
             {SECTION_LINKS.map((item) => (
               <button
                 key={item.hash}
                 type="button"
                 onClick={() => goToSection(item.hash)}
-                className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-white/75 transition hover:text-[#00e5ff]"
+                className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 text-xs leading-none font-semibold uppercase tracking-wider text-white/75 transition hover:bg-white/[0.04] hover:text-[#00e5ff]"
               >
                 {item.label}
               </button>
             ))}
             <Link
               to="/leaderboard/individual"
-              className="text-xs font-semibold uppercase tracking-wider text-[#c4b5fd] transition hover:text-white"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 text-xs leading-none font-semibold uppercase tracking-wider text-[#c4b5fd] transition hover:bg-white/[0.04] hover:text-white"
             >
               Rankings
             </Link>
